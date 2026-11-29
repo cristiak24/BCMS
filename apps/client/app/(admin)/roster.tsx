@@ -4,6 +4,7 @@ import { useRouter } from '@/src/web/expoRouter';
 import { Download, Plus } from 'lucide-react';
 import { teamsApi, Player, RosterPage, RosterPageQuery, RosterSummary, Team } from '../../services/teamsApi';
 import { useResponsive } from '../../hooks/useResponsive';
+import { useHideOnScrollDown } from '../../hooks/useHideOnScrollDown';
 import { DEFAULT_SEARCH_PLACEHOLDER, useHeader } from '../../components/HeaderContext';
 import { dash } from '../../components/dashboard/dashboardTheme';
 import { EmptyState, ErrorState, SkeletonBlock } from '../../components/dashboard/ScreenStates';
@@ -495,6 +496,9 @@ export default function RosterScreen() {
   // Program screen's "+ Eveniment" FAB, so both add actions match.
   // While players are selected the fixed bulk bar takes that corner: no FAB over it.
   const selecting = selectedIds.size > 0;
+  // The FAB sits over the right edge of the rows, where each row keeps its „⋯”
+  // menu: it steps aside while the list scrolls down and returns on scroll up.
+  const fabTucked = useHideOnScrollDown(isMobile && !selecting);
   useEffect(() => {
     if (isMobile && selecting) {
       setHeaderActions(null);
@@ -523,7 +527,13 @@ export default function RosterScreen() {
             gap: 6,
             boxShadow: 'var(--e-lg)',
             zIndex: 30,
+            transform: fabTucked ? 'translateY(calc(100% + 104px))' : 'translateY(0)',
+            opacity: fabTucked ? 0 : 1,
+            pointerEvents: fabTucked ? 'none' : 'auto',
+            transition: 'transform 200ms var(--ease-out), opacity 160ms var(--ease-out)',
           } as any}
+          aria-hidden={fabTucked || undefined}
+          tabIndex={fabTucked ? -1 : undefined}
         >
           <Plus color="var(--c-on-brand)" size={18} strokeWidth={2.6} />
           <Text style={{ color: 'var(--c-on-brand)', fontSize: 14, fontWeight: '700' } as any}>Jucător</Text>
@@ -535,7 +545,7 @@ export default function RosterScreen() {
     setMobileFab(null);
     setHeaderActions(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMobile, selecting]);
+  }, [isMobile, selecting, fabTucked]);
 
   if (loading) {
     return (

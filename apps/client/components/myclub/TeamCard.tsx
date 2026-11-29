@@ -108,15 +108,18 @@ export default function TeamCard({
                     <Text className="f-display t-num text-[15px] font-extrabold" style={{ color: 'var(--c-ink-strong)' }}>{team.playerCount}</Text>
                     <Text className="t-meta" style={{ color: 'var(--c-muted)' }}>jucători</Text>
                 </View>
-                <View
-                    className="flex-row items-center gap-1 px-2 h-[22px] rounded-full"
-                    style={{ backgroundColor: stale ? 'var(--c-warning-bg)' : 'var(--c-success-bg)' }}
-                >
-                    {stale ? <AlertTriangle size={11} color="var(--c-warning-fg)" /> : <Check size={11} color="var(--c-success-fg)" />}
-                    <Text className="text-[11px] font-semibold" style={{ color: stale ? 'var(--c-warning-fg)' : 'var(--c-success-fg)' }}>
-                        {clearance.label ?? 'Vize la zi'}
-                    </Text>
-                </View>
+                {/* No players, nothing to be „la zi” about: no visa chip. */}
+                {team.playerCount > 0 ? (
+                    <View
+                        className="flex-row items-center gap-1 px-2 h-[22px] rounded-full"
+                        style={{ backgroundColor: stale ? 'var(--c-warning-bg)' : 'var(--c-success-bg)' }}
+                    >
+                        {stale ? <AlertTriangle size={11} color="var(--c-warning-fg)" /> : <Check size={11} color="var(--c-success-fg)" />}
+                        <Text className="text-[11px] font-semibold" style={{ color: stale ? 'var(--c-warning-fg)' : 'var(--c-success-fg)' }}>
+                            {clearance.label ?? 'Vize la zi'}
+                        </Text>
+                    </View>
+                ) : null}
             </View>
 
             <View className="flex-row items-center justify-between gap-2 mt-3 pt-3" style={{ borderTopWidth: 1, borderTopColor: 'var(--c-border-soft)' } as any}>

@@ -48,16 +48,16 @@ export default function RosterFilters({
   // "Toate pragurile" onto two lines.
   return (
     <View className="mb-4 gap-2">
-      <View className="grid grid-cols-2 lg:flex lg:flex-row lg:items-center gap-2">
-        <SelectField hideIconOnMobile label="Echipă" icon="groups" options={toSelect(teamOptions)} value={selectedTeam} onChange={onTeamChange} className="min-w-0 col-span-2 lg:col-span-1 lg:w-[220px]" />
+      <View className="grid grid-cols-2 max-[359px]:grid-cols-1 lg:flex lg:flex-row lg:items-center gap-2">
+        <SelectField hideIconOnMobile label="Echipă" icon="groups" options={toSelect(teamOptions)} value={selectedTeam} onChange={onTeamChange} className="min-w-0 col-span-2 max-[359px]:col-span-1 lg:col-span-1 lg:w-[220px]" />
         <SelectField hideIconOnMobile label="Status" icon="person" options={toSelect(statusOptions)} value={selectedStatus} onChange={onStatusChange} className="min-w-0 lg:w-[160px]" />
-        <SelectField hideIconOnMobile label="Prezență" icon="fact-check" options={toSelect(attendanceOptions)} value={selectedAttendance} onChange={onAttendanceChange} className="min-w-0 col-span-2 lg:col-span-1 lg:w-[190px] order-last lg:order-none" />
+        <SelectField hideIconOnMobile label="Prezență" icon="fact-check" options={toSelect(attendanceOptions)} value={selectedAttendance} onChange={onAttendanceChange} className="min-w-0 col-span-2 max-[359px]:col-span-1 lg:col-span-1 lg:w-[190px] order-last lg:order-none" />
         <SelectField hideIconOnMobile label="Plată" icon="payments" options={toSelect(paymentOptions)} value={selectedPayment} onChange={onPaymentChange} className="min-w-0 lg:w-[170px]" />
         {hasActiveFilters ? (
           <Pressable
             onPress={onResetFilters}
             accessibilityRole="button"
-            className="ui-press h-9 flex-row items-center justify-center gap-1.5 rounded-[10px] px-3 col-span-2 lg:col-span-1"
+            className="ui-press h-9 flex-row items-center justify-center gap-1.5 rounded-[10px] px-3 col-span-2 max-[359px]:col-span-1 lg:col-span-1"
             style={{ backgroundColor: 'var(--c-danger-bg)' }}
           >
             <X color="var(--c-danger-fg)" size={13} />

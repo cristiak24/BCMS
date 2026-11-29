@@ -148,6 +148,10 @@
   --gutter-lg: 24px;
   --content-max: 1560px;
   --header-h: 56px;
+
+  /* Modal / sheet backdrops — same in both themes (the page behind dims). */
+  --c-scrim: rgba(2, 8, 23, 0.62);
+  --c-scrim-soft: rgba(2, 8, 23, 0.55);
 }
 
 @media (min-width: 1024px) {

@@ -278,9 +278,9 @@ export default function Signup() {
     const roleLabel = invite?.role ? (ROLE_LABELS[invite.role] ?? invite.role) : '';
 
     return (
-        <main className="relative isolate min-h-screen overflow-hidden text-slate-950">
+        <main className="relative isolate min-h-[100svh] overflow-hidden text-slate-950">
             <PageBackdrop />
-            <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[460px] flex-col justify-center px-4 py-4">
+            <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[460px] flex-col justify-center px-4 py-4">
                 <MobileBrand showOnDesktop />
 
                 <AuthCard>

@@ -74,7 +74,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     return (
       <div
         role="alert"
-        className="min-h-screen flex items-center justify-center px-6"
+        className="min-h-[100svh] flex items-center justify-center px-6"
         style={{ backgroundColor: 'var(--c-bg)' }}
       >
         <div

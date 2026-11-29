@@ -172,7 +172,7 @@ export default function ConfirmDialog({
             <ModalBackdrop
                 onDismiss={loading || !dismissOnBackdrop ? undefined : onCancel}
                 className={sheetOnPhone ? 'items-stretch justify-end sm:items-center sm:justify-center sm:p-5' : 'items-center justify-center p-5'}
-                style={{ backgroundColor: 'rgba(2, 8, 23, 0.62)' }}
+                style={{ backgroundColor: 'var(--c-scrim)' }}
             >
                 {/* Never taller than the screen: the header and the buttons stay in
                     view and the body scrolls (a payment with four fees ran ~940px

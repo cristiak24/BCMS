@@ -103,7 +103,7 @@ function FiltersSheet({ visible, onClose, onReset, children }: { visible: boolea
   if (!visible) return null;
   return (
     <Modal visible transparent onRequestClose={onClose}>
-      <ModalBackdrop onDismiss={onClose} className="flex-1 justify-end" style={{ backgroundColor: 'rgba(2, 8, 23, 0.55)' }}>
+      <ModalBackdrop onDismiss={onClose} className="flex-1 justify-end" style={{ backgroundColor: 'var(--c-scrim-soft)' }}>
         <View
           accessibilityRole={'dialog' as any}
           accessibilityLabel={tr('Filtre')}

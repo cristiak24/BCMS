@@ -91,7 +91,9 @@ export default function Sidebar({ items = ADMIN_MENU_ITEMS, subtitle, plain = fa
                 </View>
                 <View className="flex-col">
                     <Text className="text-[17px] font-black tracking-tight leading-tight" style={{ color: 'var(--c-ink-strong)' }}>BCMS</Text>
-                    <Text className="text-[11.5px] font-semibold mt-0.5 max-w-[160px]" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{subtitle ?? session?.clubName ?? tr('Clubul tău')}</Text>
+                    {/* Long club names („Clubul Sportiv Școlar …”) wrap to a second line, then
+                        the whole name is in the tooltip. */}
+                    <Text className="text-[11.5px] font-semibold leading-[1.3] mt-0.5 max-w-[160px]" style={{ color: 'var(--c-muted)' }} numberOfLines={2} {...({ title: subtitle ?? session?.clubName ?? tr('Clubul tău') } as any)}>{subtitle ?? session?.clubName ?? tr('Clubul tău')}</Text>
                 </View>
             </View>
 

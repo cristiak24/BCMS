@@ -56,7 +56,7 @@ export default function MyClubAdmin() {
     const [editingTeam, setEditingTeam] = useState<Team | null>(null);
     const [teamToDelete, setTeamToDelete] = useState<Team | null>(null);
     const [wizardOpen, setWizardOpen] = useState(false);
-    const [wizardSource, setWizardSource] = useState<'frb' | undefined>(undefined);
+    const [wizardSource, setWizardSource] = useState<'frb' | 'manual' | undefined>(undefined);
 
     const { toasts, showToast, dismissToast } = useToasts();
     const {
@@ -285,7 +285,9 @@ export default function MyClubAdmin() {
         showToast({ variant: 'success', message: `${plural(targets.length, 'echipă exportată', 'echipe exportate')} în CSV.` });
     };
 
-    const openWizard = (source?: 'frb') => {
+    // „Creează” sits next to „Importă din FRB”, so each opens its own path: the
+    // manual one starts on „Date echipă”, not on the FRB/manual choice again.
+    const openWizard = (source: 'frb' | 'manual') => {
         setWizardSource(source);
         setWizardOpen(true);
     };
@@ -304,7 +306,7 @@ export default function MyClubAdmin() {
                     loadFailed={loadError !== null && teams.length === 0}
                     clubName={session?.clubName}
                     onImport={() => openWizard('frb')}
-                    onCreate={() => openWizard()}
+                    onCreate={() => openWizard('manual')}
                 />
 
                 {loading ? (
@@ -312,7 +314,7 @@ export default function MyClubAdmin() {
                 ) : loadError && teams.length === 0 ? (
                     <LoadError title="Echipele nu s-au încărcat" message={loadError} onRetry={() => void loadAll()} />
                 ) : teams.length === 0 ? (
-                    <NoTeamsEmptyState onImport={() => openWizard('frb')} onCreate={() => openWizard()} />
+                    <NoTeamsEmptyState onImport={() => openWizard('frb')} onCreate={() => openWizard('manual')} />
                 ) : (
                     <>
                         <TeamFiltersBar

@@ -95,6 +95,15 @@ input:-webkit-autofill:focus {
   text-align: inherit;
 }
 
+/* A long press on a button or tab must not select its label (or pop the iOS
+   callout). Controls only — plain text stays selectable. Zero specificity so
+   a `select-text` utility on a control still wins. */
+:where(.rn-pressable, [role="tab"], button) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .rn-pressable:disabled,
 .rn-pressable-disabled {
   cursor: default;

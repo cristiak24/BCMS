@@ -33,7 +33,9 @@ export default function CreateTeamWizard({
     onCreated: (team: Team) => void;
 }) {
     const { isMobile } = useResponsive();
-    const [step, setStep] = useState(0);
+    // Opened from „Creează echipă” the source is already chosen: start on „Date echipă”.
+    const startStep = initialSource === 'manual' ? 1 : 0;
+    const [step, setStep] = useState(startStep);
     const [source, setSource] = useState<SourceType | null>(initialSource ?? null);
 
     // shared fields
@@ -70,7 +72,7 @@ export default function CreateTeamWizard({
     const [confirmClose, setConfirmClose] = useState(false);
     const requestClose = () => {
         if (creating) return;
-        if (step > 0) setConfirmClose(true);
+        if (step > startStep) setConfirmClose(true);
         else onClose();
     };
 
@@ -196,7 +198,7 @@ export default function CreateTeamWizard({
 
     return (
         <Modal visible transparent animationType={isMobile ? 'slide' : 'fade'} onRequestClose={requestClose}>
-        <ModalBackdrop className={`flex-1 ${isMobile ? 'justify-end' : 'items-center justify-center px-4'}`} style={{ backgroundColor: 'rgba(2, 8, 23, 0.62)' }} onDismiss={creating ? undefined : requestClose} >
+        <ModalBackdrop className={`flex-1 ${isMobile ? 'justify-end' : 'items-center justify-center px-4'}`} style={{ backgroundColor: 'var(--c-scrim)' }} onDismiss={creating ? undefined : requestClose} >
             {/* A named dialog on the system shell (it was unnamed, with an unlabelled close). */}
             <View
                 role="dialog"

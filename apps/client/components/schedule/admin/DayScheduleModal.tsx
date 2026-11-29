@@ -42,7 +42,7 @@ export function DayScheduleModal({
       <ModalBackdrop
         onDismiss={onClose}
         className={isMobile ? 'items-stretch justify-end' : 'items-center justify-center p-5'}
-        style={{ backgroundColor: 'rgba(2, 8, 23, 0.62)' }}
+        style={{ backgroundColor: 'var(--c-scrim)' }}
       >
         <div
           role="dialog"

@@ -16,7 +16,7 @@ export default function NotFound() {
 
   return (
     <main
-      className="min-h-screen flex items-center justify-center px-6 py-12"
+      className="min-h-[100svh] flex items-center justify-center px-6 py-12"
       style={{ backgroundColor: 'var(--c-bg)' }}
     >
       <div className="w-full max-w-[520px] text-center">

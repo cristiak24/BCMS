@@ -57,7 +57,7 @@ export function LoadingScreen({
 }: LoadingScreenProps) {
   return (
     <View
-      className="flex-1 items-center justify-center px-6 min-h-screen"
+      className="flex-1 items-center justify-center px-6 min-h-[100svh]"
       style={{ backgroundColor }}
       accessibilityRole="progressbar"
       accessibilityLabel={message}

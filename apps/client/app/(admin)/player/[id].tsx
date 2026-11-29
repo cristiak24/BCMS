@@ -244,7 +244,9 @@ export default function PlayerProfile() {
                 <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: isActive ? 'var(--c-success)' : 'var(--c-faint)' }} />
                 <Text className="text-[11.5px] font-semibold" style={{ color: isActive ? 'var(--c-success-fg)' : 'var(--c-muted)' }}>{isActive ? 'Activ' : 'Inactiv'}</Text>
               </View>
-              {player.category ? (
+              {/* The category chip only when it adds something: many clubs name the
+                 team after its category, and the subtitle already shows the team. */}
+              {player.category && !teams.some((t) => t.trim().toLowerCase() === player.category!.trim().toLowerCase()) ? (
                 <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: 'var(--c-surface-3)' }}>
                   <Text className="text-[11.5px] font-semibold" style={{ color: 'var(--c-ink-soft)' }}>{player.category}</Text>
                 </View>
@@ -281,8 +283,8 @@ export default function PlayerProfile() {
                   </View>
                   <FormField label="Email" icon="mail-outline" value={email} onChangeText={setEmail} placeholder="nume@exemplu.ro" keyboardType="email-address" autoCapitalize="none" />
                   <View className="flex-col sm:flex-row gap-4">
-                    <View className="flex-1"><FormField label="An naștere" value={birthYear} onChangeText={setBirthYear} keyboardType="numeric" placeholder="2010" error={yearError} /></View>
-                    <View className="flex-1"><FormField label="Număr tricou" value={number} onChangeText={setNumber} keyboardType="numeric" placeholder="7" error={numberError} /></View>
+                    <View className="flex-1"><FormField label="An naștere" value={birthYear} onChangeText={setBirthYear} keyboardType="numeric" placeholder="ex. 2012" error={yearError} /></View>
+                    <View className="flex-1"><FormField label="Număr tricou" value={number} onChangeText={setNumber} keyboardType="numeric" placeholder="—" error={numberError} /></View>
                   </View>
                   {player.birthDate && player.birthDate.slice(0, 4) === birthYear ? (
                     <Text className="t-meta -mt-2" style={{ color: 'var(--c-muted)' }}>

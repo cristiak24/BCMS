@@ -439,7 +439,7 @@ export default function InviteFlow({ visible, onClose, onCreated }: Props) {
                 // steps, and a second click landed on the backdrop and dropped every choice.
                 onDismiss={busy || step < 3 ? undefined : onClose}
                 className="flex-1 items-stretch sm:items-center justify-center sm:p-6"
-                style={{ backgroundColor: 'rgba(2, 8, 23, 0.55)' }}
+                style={{ backgroundColor: 'var(--c-scrim-soft)' }}
             >
                 <div
                     ref={cardRef}

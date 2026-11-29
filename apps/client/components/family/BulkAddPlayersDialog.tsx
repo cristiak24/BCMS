@@ -60,7 +60,7 @@ export default function BulkAddPlayersDialog({
     <Modal visible onRequestClose={saving ? undefined : onClose}>
       <ModalBackdrop
         onDismiss={saving ? undefined : onClose}
-        style={{ flex: 1, backgroundColor: 'rgba(2, 8, 23, 0.62)', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+        style={{ flex: 1, backgroundColor: 'var(--c-scrim)', alignItems: 'center', justifyContent: 'center', padding: 16 }}
       >
         <div
           role="dialog"

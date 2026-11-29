@@ -87,7 +87,7 @@ function AddChildDialog({ visible, onClose, onSent }: { visible: boolean; onClos
     <Modal visible onRequestClose={sending ? undefined : onClose}>
       <ModalBackdrop
         onDismiss={sending ? undefined : onClose}
-        style={{ flex: 1, backgroundColor: 'rgba(2, 8, 23, 0.62)', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+        style={{ flex: 1, backgroundColor: 'var(--c-scrim)', alignItems: 'center', justifyContent: 'center', padding: 16 }}
       >
         <div
           role="dialog"

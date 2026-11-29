@@ -124,11 +124,11 @@ function BrandSide() {
             </div>
 
             <div className="relative z-10 my-10">
-                <h1 className="m-0 max-w-[520px] text-[46px] font-extrabold leading-[1.06] tracking-tight text-[var(--c-ink-strong)]">
+                <p className="m-0 max-w-[520px] text-[46px] font-extrabold leading-[1.06] tracking-tight text-[var(--c-ink-strong)]">
                     Mai puțin admin.
                     <br />
                     <span className="text-[var(--c-brand-fg)]">Mai mult joc.</span>
-                </h1>
+                </p>
                 <p className="m-0 mt-4 max-w-[460px] text-[16.5px] font-medium leading-7 text-[var(--c-muted)]">
                     Program, prezență și plăți pentru tot clubul — într-un singur loc, pe înțelesul fiecărui rol.
                 </p>
@@ -189,9 +189,9 @@ export default function Login() {
     const plainInput = 'min-h-[46px] min-w-0 flex-1 rounded-[var(--r-md)] border border-[var(--c-border)] bg-[var(--c-surface)] px-3.5 text-base font-medium text-[var(--c-ink-strong)] outline-none placeholder:text-[var(--c-muted)]/70 focus:border-[var(--c-brand-border)] focus:ring-[3px] focus:ring-[var(--c-brand-border)]/20';
 
     return (
-        <main className="relative isolate min-h-screen overflow-hidden text-[var(--c-ink)]">
+        <main className="relative isolate min-h-[100svh] overflow-hidden text-[var(--c-ink)]">
             <PageBackdrop />
-            <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-[1200px] grid-cols-1 items-center gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(400px,448px)] lg:gap-16 lg:px-10">
+            <div className="relative z-10 mx-auto grid min-h-[100svh] w-full max-w-[1200px] grid-cols-1 items-center gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(400px,448px)] lg:gap-16 lg:px-10">
                 <BrandSide />
 
                 <section className="w-full">

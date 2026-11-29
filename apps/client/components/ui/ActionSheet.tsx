@@ -126,7 +126,7 @@ export default function ActionSheet({
         onDismiss={onClose}
         className="ui-backdrop flex-1 justify-end sm:justify-center items-center sm:p-6"
         // Anchored to its button, the menu needs no dark veil over the page.
-        style={{ backgroundColor: anchor ? 'transparent' : 'rgba(2, 8, 23, 0.55)' }}
+        style={{ backgroundColor: anchor ? 'transparent' : 'var(--c-scrim-soft)' }}
       >
         {/* A named dialog holding a named menu; „Închide” sits outside the menu
             (a menu holds only menu items). */}

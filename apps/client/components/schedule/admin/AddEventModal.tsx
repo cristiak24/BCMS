@@ -36,7 +36,6 @@ const TYPE_ICON: Record<AddEventType, string> = {
 };
 const REPEAT_DAY_LABELS = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'].map((day) => tr(`zi:${day}`));
 const REPEAT_WEEKS = [2, 4, 6, 8, 12];
-const DEFAULT_LOCATIONS = [tr('Sală principală'), tr('Sala Polivalentă'), 'Teren de antrenament'];
 
 function toDateInput(date: Date) {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -159,7 +158,9 @@ export function AddEventModal({
   };
 
   const isTraining = newEventType === 'training';
-  const locationSuggestions = Array.from(new Set([...recentLocations, ...DEFAULT_LOCATIONS]))
+  // Only the club's own places (from its recent events): generic names like
+  // „Sala principală” were not any club's real hall.
+  const locationSuggestions = Array.from(new Set(recentLocations))
     .filter((location) => location && location !== newLocation.trim())
     .slice(0, 5);
 

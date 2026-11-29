@@ -312,7 +312,7 @@ export const COOKIES: LegalDocument = {
             id: 'terti',
             title: '3. Furnizori terți',
             blocks: [
-                p('Când plătești o cotizație online ești dus la pagina securizată Stripe, care își poate seta propriile cookie-uri (de exemplu pentru prevenirea fraudei), conform politicii Stripe. Aplicația nu încarcă scripturi de analiză, de reclame sau de rețele sociale.'),
+                p('La plata online a unei cotizații se deschide pagina securizată Stripe, care își poate seta propriile cookie-uri (de exemplu pentru prevenirea fraudei), conform politicii Stripe. Aplicația nu încarcă scripturi de analiză, de reclame sau de rețele sociale.'),
             ],
         },
         {

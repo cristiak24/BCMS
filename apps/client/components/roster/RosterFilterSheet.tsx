@@ -30,7 +30,7 @@ export default function RosterFilterSheet({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <ModalBackdrop
         className="flex-1 items-center justify-center p-4"
-        style={{ backgroundColor: 'rgba(2, 8, 23, 0.55)' }}
+        style={{ backgroundColor: 'var(--c-scrim-soft)' }}
         onDismiss={onClose}
       >
         <View

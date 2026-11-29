@@ -167,7 +167,7 @@ export default function EditTeamModal({
                     onPress={close}
                     tabIndex={-1}
                     className="absolute inset-0"
-                    style={{ backgroundColor: 'rgba(2, 8, 23, 0.62)' }}
+                    style={{ backgroundColor: 'var(--c-scrim)' }}
                 />
                 <View
                     role="dialog"

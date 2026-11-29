@@ -23,6 +23,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import CoachHandoverDialog from '../../components/accounts/CoachHandoverDialog';
 import { readHandoverRequest, type HandoverRequest } from '../../utils/coachHandover';
 import { plural } from '../../utils/plural';
+import MiddleEllipsis from '../../components/ui/MiddleEllipsis';
 
 // Accountants and staff are listed too; their chips show only when the club has some.
 const FILTERS = ['all', 'coach', 'player', 'parent', 'accountant', 'staff', 'invite', 'inactive'] as const;
@@ -764,8 +765,12 @@ export default function ManageAccountsScreen() {
                                                             : <Text className="text-[12px] font-bold" style={{ color: rv.fg }}>{initialsOf(account.name, account.email)}</Text>}
                                                     </View>
                                                     <View className="flex-1 min-w-0">
-                                                        <Text className="text-[14px] font-semibold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>{unnamedInvite ? account.email : account.name || account.email}</Text>
-                                                        {unnamedInvite ? null : <Text className="t-meta" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{account.email}</Text>}
+                                                        {/* Emails are cut in the middle (two invitations with the same long
+                                                            start stayed identical when cut at the end). */}
+                                                        {unnamedInvite
+                                                            ? <MiddleEllipsis text={account.email} className="text-[14px] font-semibold" style={{ color: 'var(--c-ink)' }} />
+                                                            : <Text className="text-[14px] font-semibold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>{account.name || account.email}</Text>}
+                                                        {unnamedInvite || !account.email ? null : <MiddleEllipsis text={account.email} className="t-meta" style={{ color: 'var(--c-muted)' }} />}
                                                         {/* Phones: role + status under the email. */}
                                                         <View className="md:hidden flex-row items-center gap-1.5 mt-0.5">
                                                             <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: sv.dot }} />

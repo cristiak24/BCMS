@@ -116,7 +116,7 @@ export default function TeamMedicalVisaModal({ visible, teamId, teamName, onClos
       <ModalBackdrop
         onDismiss={onClose}
         className={isMobile ? 'justify-end' : 'justify-center items-center p-4'}
-        style={{ backgroundColor: 'rgba(2, 8, 23, 0.62)' }}
+        style={{ backgroundColor: 'var(--c-scrim)' }}
       >
         <View
           role="dialog"

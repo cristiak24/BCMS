@@ -53,7 +53,7 @@ export function MobileBottomNavigation({
     <View
       role="navigation"
       aria-label={tr('Navigare principală')}
-      className="flex lg:hidden flex-row items-center border-t fixed bottom-0 left-0 right-0 w-full z-20 px-2"
+      className="flex lg:hidden flex-row items-center border-t fixed bottom-0 left-0 right-0 w-full z-20 px-2 max-[359px]:px-1"
       style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', paddingTop: 10, paddingBottom: 'max(12px, env(safe-area-inset-bottom, 0px))', ...theme.shadow.lift } as any}
     >
       {items.map((item) => {
@@ -61,10 +61,10 @@ export function MobileBottomNavigation({
 
         return (
           <RouterLink key={item.href} to={item.href} aria-current={isActive ? 'page' : undefined} className="flex-1 no-underline">
-            <View className="items-center justify-center py-1 px-1">
-              <View className="items-center justify-center rounded-[18px] px-2 py-2 min-h-[52px] w-full" style={{ backgroundColor: isActive ? 'var(--c-surface-tint)' : 'transparent' }}>
+            <View className="items-center justify-center py-1 px-1 max-[359px]:px-0">
+              <View className="items-center justify-center rounded-[18px] px-2 max-[359px]:px-1 py-2 min-h-[52px] w-full" style={{ backgroundColor: isActive ? 'var(--c-surface-tint)' : 'transparent' }}>
                 <MaterialIcons name={item.icon} size={20} color={isActive ? theme.colors.royal : theme.colors.faint} />
-                <Text className="text-[11px] mt-1 font-semibold" style={{ color: isActive ? theme.colors.royal : theme.colors.faint }} numberOfLines={1}>
+                <Text className="text-[11px] mt-1 font-semibold max-[359px]:tracking-[-0.01em]" style={{ color: isActive ? theme.colors.royal : theme.colors.faint }} numberOfLines={1}>
                   {item.label}
                 </Text>
               </View>
@@ -75,7 +75,7 @@ export function MobileBottomNavigation({
       {onOpenMore ? (
         <Pressable
           onPress={onOpenMore}
-          className="flex-1 items-center justify-center py-1 px-1"
+          className="flex-1 items-center justify-center py-1 px-1 max-[359px]:px-0"
           accessibilityRole="button"
           // Starts with the visible text (WCAG 2.5.3): „Toate secțiunile” alone
           // could not be reached by saying "Mai mult".
@@ -83,9 +83,9 @@ export function MobileBottomNavigation({
           // A page reached through „Mai mult” (Conturi, Jurnal…) marks it, as the sheet marks the page.
           {...({ 'aria-current': moreIsActive ? 'page' : undefined } as any)}
         >
-          <View className="items-center justify-center rounded-[18px] px-2 py-2 min-h-[52px] w-full" style={{ backgroundColor: moreIsActive ? 'var(--c-surface-tint)' : 'transparent' }}>
+          <View className="items-center justify-center rounded-[18px] px-2 max-[359px]:px-1 py-2 min-h-[52px] w-full" style={{ backgroundColor: moreIsActive ? 'var(--c-surface-tint)' : 'transparent' }}>
             <MaterialIcons name="apps" size={20} color={moreIsActive ? theme.colors.royal : theme.colors.faint} />
-            <Text className="text-[11px] mt-1 font-semibold" style={{ color: moreIsActive ? theme.colors.royal : theme.colors.faint }} numberOfLines={1}>{tr('Mai mult')}</Text>
+            <Text className="text-[11px] mt-1 font-semibold max-[359px]:tracking-[-0.01em]" style={{ color: moreIsActive ? theme.colors.royal : theme.colors.faint }} numberOfLines={1}>{tr('Mai mult')}</Text>
           </View>
         </Pressable>
       ) : null}
