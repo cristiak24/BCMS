@@ -24,6 +24,7 @@ import gameRoutes from './routes/games';
 import notificationRoutes from './routes/notificationRoutes';
 import privacyRoutes from './routes/privacy';
 import pushRoutes from './routes/push';
+import announcementRoutes from './routes/announcements';
 import { loadServerEnv } from './lib/loadEnv';
 import { cspReportRoute } from './routes/cspReport';
 import { clientErrorRoute } from './routes/clientErrors';
@@ -111,6 +112,7 @@ export function createServerApp() {
     app.use('/api/notifications', notificationRoutes);
     app.use('/api/privacy', privacyRoutes);
     app.use('/api/push', pushRoutes);
+    app.use('/api/announcements', announcementRoutes);
 
     app.get('/', (_req, res) => {
         res.send('BCMS API is running');

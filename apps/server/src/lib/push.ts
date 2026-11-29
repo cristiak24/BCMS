@@ -13,9 +13,9 @@ import { pushPreferences, pushSubscriptions, users } from '../db/schema';
  * nothing is sent and GET /api/push/config answers { enabled: false }.
  */
 
-export type PushKind = 'event_new' | 'event_changed' | 'rsvp_reminder' | 'rsvp_declined' | 'payment_overdue';
+export type PushKind = 'event_new' | 'event_changed' | 'rsvp_reminder' | 'rsvp_declined' | 'payment_overdue' | 'announcement';
 
-export const PUSH_KINDS: PushKind[] = ['event_new', 'event_changed', 'rsvp_reminder', 'rsvp_declined', 'payment_overdue'];
+export const PUSH_KINDS: PushKind[] = ['event_new', 'event_changed', 'rsvp_reminder', 'rsvp_declined', 'payment_overdue', 'announcement'];
 
 /** The in-app notification types that may also go out as push. */
 const KIND_BY_TYPE: Record<string, PushKind> = {
@@ -25,15 +25,20 @@ const KIND_BY_TYPE: Record<string, PushKind> = {
     rsvp_reminder: 'rsvp_reminder',
     rsvp_declined: 'rsvp_declined',
     payment_reminder: 'payment_overdue',
+    announcement: 'announcement',
+    announcement_reminder: 'announcement',
 };
 
-const FAMILY_KINDS: PushKind[] = ['event_new', 'event_changed', 'rsvp_reminder', 'payment_overdue'];
-const STAFF_KINDS: PushKind[] = ['rsvp_declined'];
+const FAMILY_KINDS: PushKind[] = ['event_new', 'event_changed', 'rsvp_reminder', 'payment_overdue', 'announcement'];
+const STAFF_KINDS: PushKind[] = ['rsvp_declined', 'announcement'];
+// Accountants and staff only read announcements (Val 5).
+const READER_KINDS: PushKind[] = ['announcement'];
 
 /** What a role can receive — and so which switches its profile shows. */
 export function pushKindsForRole(role: string | null | undefined): PushKind[] {
     if (role === 'player' || role === 'parent') return FAMILY_KINDS;
     if (role === 'coach' || role === 'admin') return STAFF_KINDS;
+    if (role === 'accountant' || role === 'staff') return READER_KINDS;
     return [];
 }
 
@@ -103,6 +108,8 @@ export type PushItem = {
     eventId?: number | null;
     /** The child the notification is about (a parent's link selects it). */
     childId?: number | null;
+    /** The announcement it is about (Val 5): the link opens it. */
+    announcementId?: number | null;
 };
 
 type Recipient = { id: number; role: string };
@@ -111,7 +118,10 @@ type Recipient = { id: number; role: string };
 export function pushPath(item: PushItem, role: string) {
     const params = new URLSearchParams();
     let path = '/notifications';
-    if (item.type === 'rsvp_declined' && item.eventId != null) {
+    if ((item.type === 'announcement' || item.type === 'announcement_reminder') && item.announcementId != null) {
+        path = announcementsPath(role);
+        params.set('a', String(item.announcementId));
+    } else if (item.type === 'rsvp_declined' && item.eventId != null) {
         path = role === 'coach' ? '/coach/attendance' : `/admin/attendance/${item.eventId}`;
         if (role === 'coach') params.set('event', String(item.eventId));
     } else if (item.type === 'payment_reminder') {
@@ -126,8 +136,17 @@ export function pushPath(item: PushItem, role: string) {
     return query ? `${path}?${query}` : path;
 }
 
+/** The announcements page of each role (Val 5). */
+export function announcementsPath(role: string) {
+    if (role === 'coach') return '/coach/announcements';
+    if (role === 'admin' || role === 'superadmin' || role === 'accountant' || role === 'staff') return '/admin/announcements';
+    return '/announcements';
+}
+
 /** Collapses a newer push over an older one about the same thing. */
 function pushTag(item: PushItem) {
+    // A reminder replaces the first push of the same announcement.
+    if (item.announcementId != null) return `ann${item.announcementId}`;
     if (item.type === 'payment_reminder') return 'pay';
     if (item.type === 'rsvp_reminder') return `rsvp${item.eventId ?? ''}`;
     if (item.type === 'rsvp_declined') return `abs${item.eventId ?? ''}c${item.childId ?? ''}`;
@@ -145,6 +164,7 @@ const PREF_COLUMN: Record<PushKind, keyof typeof pushPreferences.$inferSelect> =
     rsvp_reminder: 'rsvpReminder',
     rsvp_declined: 'rsvpDeclined',
     payment_overdue: 'paymentOverdue',
+    announcement: 'announcement',
 };
 
 export function preferenceAllows(row: typeof pushPreferences.$inferSelect | undefined, kind: PushKind) {

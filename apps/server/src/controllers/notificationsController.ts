@@ -1,7 +1,7 @@
 import { Response } from 'express';
 import { and, count, desc, eq } from 'drizzle-orm';
 import { db } from '../db';
-import { notifications } from '../db/schema';
+import { announcementReads, notifications } from '../db/schema';
 import { AuthenticatedRequest } from '../middleware/auth';
 
 const LIST_LIMIT = 50;
@@ -62,6 +62,12 @@ export const notificationsController = {
 
             if (!rows[0]) {
                 return res.status(404).json({ error: 'Notification not found' });
+            }
+            // An announcement's notice and the announcement are read together (Val 5).
+            if (rows[0].announcementId != null) {
+                await db.insert(announcementReads)
+                    .values({ announcementId: rows[0].announcementId, userId: req.user.id, readAt: new Date().toISOString() })
+                    .onConflictDoNothing();
             }
 
             res.json({ success: true });

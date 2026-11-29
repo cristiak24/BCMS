@@ -18,12 +18,13 @@ const MAX_DEVICES = 10;
 const MAX_ENDPOINT = 2048;
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,255}={0,2}$/;
 
-const PREF_FIELDS: Record<PushKind, 'eventNew' | 'eventChanged' | 'rsvpReminder' | 'rsvpDeclined' | 'paymentOverdue'> = {
+const PREF_FIELDS: Record<PushKind, 'eventNew' | 'eventChanged' | 'rsvpReminder' | 'rsvpDeclined' | 'paymentOverdue' | 'announcement'> = {
     event_new: 'eventNew',
     event_changed: 'eventChanged',
     rsvp_reminder: 'rsvpReminder',
     rsvp_declined: 'rsvpDeclined',
     payment_overdue: 'paymentOverdue',
+    announcement: 'announcement',
 };
 
 function requireUser(req: AuthenticatedRequest, res: Response) {

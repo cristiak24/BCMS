@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, integer, text, timestamp, date, unique, foreignKey, pgEnum, boolean, jsonb, customType, index, numeric, uniqueIndex } from "drizzle-orm/pg-core"
+import { pgTable, serial, varchar, integer, text, timestamp, date, unique, foreignKey, pgEnum, boolean, jsonb, customType, index, numeric, uniqueIndex, primaryKey } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 // Lei with bani (lib/money.ts). Read back as a JS number.
@@ -320,6 +320,9 @@ export const notifications = pgTable("notifications", {
 	message: text().notNull(),
 	eventId: integer("event_id"),
 	playerId: integer("player_id"),
+	// The announcement this notice is about (Val 5, migration 0031): read
+	// together with it, and deleted with it when it is withdrawn.
+	announcementId: integer("announcement_id"),
 	isRead: boolean("is_read").default(false).notNull(),
 	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
@@ -340,6 +343,12 @@ export const notifications = pgTable("notifications", {
 			foreignColumns: [players.id],
 			name: "notifications_player_id_players_id_fk"
 		}),
+	index("notifications_announcement_idx").on(table.announcementId),
+	foreignKey({
+			columns: [table.announcementId],
+			foreignColumns: [announcements.id],
+			name: "notifications_announcement_id_announcements_id_fk"
+		}).onDelete('cascade'),
 ]);
 
 // Web push (Val 3B): one row per browser/device that asked for notifications.
@@ -375,6 +384,7 @@ export const pushPreferences = pgTable("push_preferences", {
 	rsvpReminder: boolean("rsvp_reminder").default(true).notNull(),
 	rsvpDeclined: boolean("rsvp_declined").default(true).notNull(),
 	paymentOverdue: boolean("payment_overdue").default(true).notNull(),
+	announcement: boolean().default(true).notNull(),
 	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
 	foreignKey({
@@ -835,4 +845,92 @@ export const privacyRequests = pgTable("privacy_requests", {
 			name: "privacy_requests_closed_by_users_id_fk"
 		}).onDelete('set null'),
 	uniqueIndex("privacy_requests_open_unique").on(table.userId, table.type).where(sql`${table.status} = 'open'`),
+]);
+
+// Announcements (Val 5, migration 0031): a message from the club or a coach
+// to the whole club or to chosen teams, for everyone, parents only or staff
+// only (lib/announcements.ts has the rules). Who sees one is worked out when
+// it is read, so a family that joins later still sees what is current.
+// `send_at` is the moment it goes out (now, or later when scheduled);
+// `sent_at` is set once, by dispatchDueAnnouncements, when the notices leave.
+export const announcements = pgTable("announcements", {
+	id: serial().primaryKey().notNull(),
+	clubId: integer("club_id").notNull(),
+	authorUserId: integer("author_user_id"),
+	// The signature shown to members: 'club' (an admin) or 'coach'.
+	signedAs: varchar("signed_as", { length: 10 }).notNull(),
+	// 'club' or 'teams' (announcement_teams).
+	scope: varchar({ length: 10 }).notNull(),
+	// 'everyone', 'parents' or 'staff'.
+	audience: varchar({ length: 10 }).notNull(),
+	title: varchar({ length: 120 }).notNull(),
+	body: text().notNull(),
+	requiresAck: boolean("requires_ack").default(false).notNull(),
+	pinnedUntil: timestamp("pinned_until", { mode: 'string' }),
+	documentId: integer("document_id"),
+	sendAt: timestamp("send_at", { mode: 'string' }).notNull(),
+	sentAt: timestamp("sent_at", { mode: 'string' }),
+	lastRemindedAt: timestamp("last_reminded_at", { mode: 'string' }),
+	editedAt: timestamp("edited_at", { mode: 'string' }),
+	deletedAt: timestamp("deleted_at", { mode: 'string' }),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("announcements_club_send_idx").on(table.clubId, table.sendAt),
+	index("announcements_author_idx").on(table.authorUserId),
+	foreignKey({
+			columns: [table.clubId],
+			foreignColumns: [clubs.id],
+			name: "announcements_club_id_clubs_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.authorUserId],
+			foreignColumns: [users.id],
+			name: "announcements_author_user_id_users_id_fk"
+		}).onDelete('set null'),
+	foreignKey({
+			columns: [table.documentId],
+			foreignColumns: [clubDocuments.id],
+			name: "announcements_document_id_club_documents_id_fk"
+		}).onDelete('set null'),
+]);
+
+// The teams an announcement with scope 'teams' is for.
+export const announcementTeams = pgTable("announcement_teams", {
+	announcementId: integer("announcement_id").notNull(),
+	teamId: integer("team_id").notNull(),
+}, (table) => [
+	primaryKey({ columns: [table.announcementId, table.teamId], name: "announcement_teams_pk" }),
+	index("announcement_teams_team_idx").on(table.teamId),
+	foreignKey({
+			columns: [table.announcementId],
+			foreignColumns: [announcements.id],
+			name: "announcement_teams_announcement_id_announcements_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.teamId],
+			foreignColumns: [teams.id],
+			name: "announcement_teams_team_id_teams_id_fk"
+		}).onDelete('cascade'),
+]);
+
+// Who opened an announcement and who pressed „Am citit” (acked_at).
+export const announcementReads = pgTable("announcement_reads", {
+	announcementId: integer("announcement_id").notNull(),
+	userId: integer("user_id").notNull(),
+	readAt: timestamp("read_at", { mode: 'string' }).defaultNow().notNull(),
+	ackedAt: timestamp("acked_at", { mode: 'string' }),
+}, (table) => [
+	primaryKey({ columns: [table.announcementId, table.userId], name: "announcement_reads_pk" }),
+	index("announcement_reads_user_idx").on(table.userId),
+	foreignKey({
+			columns: [table.announcementId],
+			foreignColumns: [announcements.id],
+			name: "announcement_reads_announcement_id_announcements_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "announcement_reads_user_id_users_id_fk"
+		}).onDelete('cascade'),
 ]);

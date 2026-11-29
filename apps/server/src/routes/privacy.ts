@@ -16,6 +16,8 @@ import {
     teams,
     users,
     playersToTeams,
+    announcements,
+    announcementReads,
 } from '../db/schema';
 import { authenticate } from '../middleware/auth';
 import { rateLimit } from '../middleware/rateLimit';
@@ -90,7 +92,7 @@ router.get('/export', exportLimiter, async (req, res) => {
             : await resolveSelfPlayer({ id: caller.id, role: caller.role, email: caller.email }).then((row) => (row ? [row] : []));
         const playerIds = linkedPlayers.map((player) => player.id);
 
-        const [teamRows, attendanceRows, paymentRows, notificationRows, acceptanceRows, requestRows, accessRows, responseRows, pushDeviceRows, pushPreferenceRows] = await Promise.all([
+        const [teamRows, attendanceRows, paymentRows, notificationRows, acceptanceRows, requestRows, accessRows, responseRows, pushDeviceRows, pushPreferenceRows, announcementReadRows, authoredRows] = await Promise.all([
             playerIds.length
                 ? db.select({ playerId: playersToTeams.playerId, team: teams.name }).from(playersToTeams)
                     .innerJoin(teams, eq(teams.id, playersToTeams.teamId)).where(inArray(playersToTeams.playerId, playerIds))
@@ -109,6 +111,12 @@ router.get('/export', exportLimiter, async (req, res) => {
             db.select({ label: pushSubscriptions.deviceLabel, createdAt: pushSubscriptions.createdAt, lastSuccessAt: pushSubscriptions.lastSuccessAt })
                 .from(pushSubscriptions).where(eq(pushSubscriptions.userId, caller.id)),
             db.select().from(pushPreferences).where(eq(pushPreferences.userId, caller.id)),
+            // Announcements (Val 5): what this account opened and confirmed, and what it wrote.
+            db.select({ announcementId: announcementReads.announcementId, title: announcements.title, readAt: announcementReads.readAt, ackedAt: announcementReads.ackedAt })
+                .from(announcementReads).innerJoin(announcements, eq(announcements.id, announcementReads.announcementId))
+                .where(eq(announcementReads.userId, caller.id)),
+            db.select({ id: announcements.id, title: announcements.title, body: announcements.body, sendAt: announcements.sendAt, deletedAt: announcements.deletedAt })
+                .from(announcements).where(eq(announcements.authorUserId, caller.id)),
         ]);
 
         const stamp = new Date().toISOString();
@@ -128,6 +136,8 @@ router.get('/export', exportLimiter, async (req, res) => {
             notifications: notificationRows,
             pushDevices: pushDeviceRows,
             pushPreferences: pushPreferenceRows[0] ?? null,
+            announcementReads: announcementReadRows,
+            announcementsWritten: authoredRows,
             legalAcceptances: acceptanceRows,
             privacyRequests: requestRows,
             accessRequests: accessRows,

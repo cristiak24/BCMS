@@ -92,6 +92,7 @@ async function insertAndPush(rows: Row[], childOf: (row: Row, index: number) => 
         title: row.title,
         eventId: row.eventId ?? null,
         childId: childOf(row, index) ?? null,
+        announcementId: row.announcementId ?? null,
     }));
     queuePush(items);
 }
@@ -341,4 +342,33 @@ export async function notifyResponseDeclined(params: {
         playerId: params.playerId,
     })));
     return userIds.length;
+}
+
+/**
+ * An announcement's notices (Val 5): one per account, with its push. `childId`
+ * is a child of a parent on one of the announcement's teams, so the tap
+ * selects that child. Returns how many accounts were told.
+ */
+export async function notifyAnnouncement(params: {
+    announcementId: number;
+    type: 'announcement' | 'announcement_reminder';
+    title: string;
+    message: string;
+    recipients: Array<{ userId: number; childId: number | null }>;
+}) {
+    if (!params.recipients.length) return 0;
+    const rows: Row[] = params.recipients.map((recipient) => ({
+        userId: recipient.userId,
+        type: params.type,
+        title: params.title,
+        message: params.message,
+        announcementId: params.announcementId,
+    }));
+    // Large clubs: a few hundred rows per insert.
+    for (let start = 0; start < rows.length; start += 500) {
+        const chunk = rows.slice(start, start + 500);
+        const children = params.recipients.slice(start, start + 500);
+        await insertAndPush(chunk, (_row, index) => children[index]?.childId ?? null);
+    }
+    return rows.length;
 }

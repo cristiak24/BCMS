@@ -8,7 +8,7 @@ import { db } from '../db';
 import { clubs, events, notifications, playerGuardians, players, playersToTeams, pushPreferences, pushSubscriptions, teams, users } from '../db/schema';
 import { closeDb, createSchema } from '../test/pgliteDb';
 import { serve } from '../test/serve';
-import { flushPush, PUSH_BODY, setPushSenderForTests, type PushTarget } from '../lib/push';
+import { flushPush, PUSH_BODY, pushKindsForRole, setPushSenderForTests, type PushTarget } from '../lib/push';
 import { notifyEventChange, notifyResponseDeclined, sendPaymentReminders } from '../lib/notifications';
 import pushRoutes from './push';
 import eventRoutes from './eventRoutes';
@@ -136,16 +136,17 @@ test('a family subscribes a device; the profile lists it with the family kinds, 
     assert.equal((await subscribe(parentAuth, 'p1', 'iPhone · aplicația <b>')).status, 200);
     const me = await api.call('GET', '/api/push/me', { auth: parentAuth });
     assert.equal(me.status, 200);
-    assert.deepEqual(me.body.kinds, ['event_new', 'event_changed', 'rsvp_reminder', 'payment_overdue']);
-    assert.deepEqual(me.body.preferences, { event_new: true, event_changed: true, rsvp_reminder: true, payment_overdue: true });
+    assert.deepEqual(me.body.kinds, ['event_new', 'event_changed', 'rsvp_reminder', 'payment_overdue', 'announcement']);
+    assert.deepEqual(me.body.preferences, { event_new: true, event_changed: true, rsvp_reminder: true, payment_overdue: true, announcement: true });
     assert.equal(me.body.devices.length, 1);
     assert.equal(me.body.devices[0].label, 'iPhone · aplicația b', 'markup stripped from the label');
 
     const coachMe = await api.call('GET', '/api/push/me', { auth: coachAuth });
-    assert.deepEqual(coachMe.body.kinds, ['rsvp_declined']);
+    assert.deepEqual(coachMe.body.kinds, ['rsvp_declined', 'announcement']);
+    // Accountants and staff receive announcements only (Val 5).
     const accountant = await api.call('GET', '/api/push/me', { auth: accountantAuth });
-    assert.deepEqual(accountant.body.kinds, [], 'no card for roles that receive nothing');
-    assert.equal((await subscribe(accountantAuth, 'acc')).status, 403);
+    assert.deepEqual(accountant.body.kinds, ['announcement']);
+    assert.deepEqual(pushKindsForRole('superadmin'), [], 'no card for roles that receive nothing');
 });
 
 test('a browser used by a second account moves to it (shared phone)', async () => {
