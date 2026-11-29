@@ -1,5 +1,6 @@
 import express, { type Router } from 'express';
 import type { AddressInfo } from 'net';
+import { invalidateBalancesOnWrite } from '../middleware/balancesInvalidation';
 
 /**
  * Mounts routers on a throwaway Express app on a free local port, for tests
@@ -7,6 +8,8 @@ import type { AddressInfo } from 'net';
  */
 export async function serve(mounts: Record<string, Router>) {
     const app = express();
+    // As in app.ts: a write drops the shared balances.
+    app.use(invalidateBalancesOnWrite);
     app.use(express.json());
     for (const [path, router] of Object.entries(mounts)) app.use(path, router);
     const server = await new Promise<ReturnType<typeof app.listen>>((resolve) => {

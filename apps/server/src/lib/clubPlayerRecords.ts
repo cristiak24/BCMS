@@ -1,7 +1,8 @@
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { players, users } from '../db/schema';
 import { splitDisplayName } from './password';
+import { invalidateClubBalances } from '../services/clubFinance';
 
 /**
  * An approved player account only got a players row when its link carried a
@@ -11,21 +12,18 @@ import { splitDisplayName } from './password';
  * unassigned. Safe to repeat — players.user_id is unique.
  */
 export async function ensureClubPlayerRecords(clubId: number) {
-    const accounts = await db.select({
+    // The active player accounts that have no row yet, in one query (the
+    // roster runs this on every load; it used to take two).
+    const missing = await db.select({
         id: users.id,
         name: users.name,
         firstName: users.firstName,
         lastName: users.lastName,
         email: users.email,
         phone: users.phone,
-    }).from(users).where(and(eq(users.clubId, clubId), eq(users.role, 'player'), eq(users.status, 'active')));
-    if (!accounts.length) return;
-
-    const linked = new Set(
-        (await db.select({ userId: players.userId }).from(players).where(inArray(players.userId, accounts.map((a) => a.id))))
-            .map((row) => row.userId)
-    );
-    const missing = accounts.filter((account) => !linked.has(account.id));
+    }).from(users)
+        .leftJoin(players, eq(players.userId, users.id))
+        .where(and(eq(users.clubId, clubId), eq(users.role, 'player'), eq(users.status, 'active'), isNull(players.id)));
     if (!missing.length) return;
 
     for (const account of missing) {
@@ -51,4 +49,6 @@ export async function ensureClubPlayerRecords(clubId: number) {
             userId: account.id,
         }).onConflictDoNothing();
     }
+    // New or claimed rows change who is on the club's books.
+    invalidateClubBalances();
 }

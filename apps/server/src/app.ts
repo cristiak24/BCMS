@@ -30,6 +30,7 @@ import { clientErrorRoute } from './routes/clientErrors';
 import { createAllowedOrigins, isOriginAllowed } from './lib/corsOrigins';
 import { securityHeaders } from './middleware/securityHeaders';
 import { isoTimestampReplacer } from './lib/dateUtils';
+import { invalidateBalancesOnWrite } from './middleware/balancesInvalidation';
 
 loadServerEnv();
 
@@ -68,6 +69,8 @@ export function createServerApp() {
         // trips of nearly every request. (Chrome caps this at 2h.)
         maxAge: 2 * 60 * 60,
     }));
+    // Before every route, the Stripe webhook included (services/clubFinance.ts).
+    app.use(invalidateBalancesOnWrite);
     app.post('/api/finance/stripe/webhook', express.raw({ type: 'application/json' }), stripeWebhookHandler);
     // Before express.json(): CSP reports come as application/csp-report.
     app.post('/api/csp-report', ...cspReportRoute);

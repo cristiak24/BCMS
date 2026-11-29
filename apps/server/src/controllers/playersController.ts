@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { db } from '../db';
 import { players, teams, playersToTeams, attendance, playerPayments, users, events, playerGuardians } from '../db/schema';
 import { and, desc, eq, gt, inArray, isNull, lte, notExists, or, sql } from 'drizzle-orm';
+import { union } from 'drizzle-orm/pg-core';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { ensureClubPlayerRecords } from '../lib/clubPlayerRecords';
 import { buildPlayerUpdate } from '../lib/playerUpdate';
@@ -230,15 +231,16 @@ async function buildPlayerPaymentSummary(player: typeof players.$inferSelect, cl
  */
 async function clubLinkedPlayerIds(clubId: number | null): Promise<number[]> {
     if (clubId == null) return [];
-    const [viaGuardian, viaAccount] = await Promise.all([
+    // One round trip: guardians of the club, and records claimed by its accounts.
+    const rows = await union(
         db.select({ id: playerGuardians.playerId }).from(playerGuardians)
             .innerJoin(users, eq(users.id, playerGuardians.userId))
             .where(eq(users.clubId, clubId)),
         db.select({ id: players.id }).from(players)
             .innerJoin(users, eq(users.id, players.userId))
             .where(eq(users.clubId, clubId)),
-    ]);
-    return Array.from(new Set([...viaGuardian, ...viaAccount].map((row) => row.id)));
+    );
+    return Array.from(new Set(rows.map((row) => row.id)));
 }
 
 /**
@@ -279,7 +281,13 @@ async function latestPaymentStatusByPlayer(playerIds: number[]) {
 async function buildRosterRows(req: AuthenticatedRequest, options: { stripForPlayerFacing?: boolean; withBalances?: boolean; onlyPlayerIds?: number[] } = {}) {
     const { stripForPlayerFacing = true, withBalances = true } = options;
     const isPlayerFacing = isPlayerFacingRole(req);
-    let allowedTeamIds = await getAllowedTeamIds(req);
+    // The club's teams, read once for the scope, the team names and the
+    // balances below (it used to be read three times per roster call).
+    const requestClubId = getRequestClubId(req);
+    const clubTeamRows = isSuperadmin(req) || requestClubId == null
+        ? null
+        : await db.select().from(teams).where(eq(teams.clubId, requestClubId));
+    let allowedTeamIds = isSuperadmin(req) ? null : (clubTeamRows ?? []).map((team) => team.id);
 
     if (isPlayerFacing) {
         const selfTeamIds = await getSelfTeamIds(req);
@@ -292,6 +300,7 @@ async function buildRosterRows(req: AuthenticatedRequest, options: { stripForPla
     let membershipRows: (typeof playersToTeams.$inferSelect)[];
     let allTeams: (typeof teams.$inferSelect)[];
     let clubIdByUserEmail: Map<string, number>;
+    let clubEmails: string[] | undefined;
 
     if (allowedTeamIds === null) {
         // Superadmin: genuinely every player.
@@ -325,7 +334,7 @@ async function buildRosterRows(req: AuthenticatedRequest, options: { stripForPla
         const clubUsers = !isPlayerFacing && clubId != null
             ? await db.select({ email: users.email }).from(users).where(eq(users.clubId, clubId))
             : [];
-        const clubEmails = clubUsers.map(user => user.email.trim().toLowerCase()).filter(Boolean);
+        clubEmails = clubUsers.map(user => user.email.trim().toLowerCase()).filter(Boolean);
 
         const scopedMemberships = await db.select().from(playersToTeams).where(inArray(playersToTeams.teamId, allowedTeamIds));
         const memberPlayerIds = Array.from(new Set(scopedMemberships.map(m => m.playerId)));
@@ -339,10 +348,9 @@ async function buildRosterRows(req: AuthenticatedRequest, options: { stripForPla
         // Account/guardian links place only a player on no team (lib/teamlessPlayer.ts).
         if (clubEmails.length) playerConditions.push(and(inArray(sql<string>`lower(trim(${players.email}))`, clubEmails), teamlessPlayer)!);
 
-        const [playerRows, teamRows] = await Promise.all([
-            db.select().from(players).where(or(...playerConditions)),
-            db.select().from(teams).where(inArray(teams.id, allowedTeamIds)),
-        ]);
+        const allowedSet = new Set(allowedTeamIds);
+        const playerRows = await db.select().from(players).where(or(...playerConditions));
+        const teamRows = (clubTeamRows ?? []).filter((team) => allowedSet.has(team.id));
 
         allPlayers = playerRows;
         allTeams = teamRows;
@@ -414,9 +422,10 @@ async function buildRosterRows(req: AuthenticatedRequest, options: { stripForPla
     // The latest payment row's status (the old signal) only stays as a fallback
     // for a platform-wide superadmin view, which has no single club to bill.
     const balanceStatus = new Map<number, string>();
-    const requesterClubId = getRequestClubId(req);
+    const requesterClubId = requestClubId;
     if (withBalances && !isPlayerFacing && requesterClubId != null) {
-        for (const balance of await clubBalances(requesterClubId)) {
+        const preload = { clubTeams: clubTeamRows ?? undefined, clubEmails };
+        for (const balance of await clubBalances(requesterClubId, { preload })) {
             balanceStatus.set(balance.playerId, paymentStatusFromState(balance.state));
         }
     }

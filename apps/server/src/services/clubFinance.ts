@@ -6,7 +6,7 @@
  *    so Plăți, Finanțe, Dashboard, Lot and team stats can no longer disagree.
  *  - collectedInRange: money that actually came in (paid rows by date).
  */
-import { and, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lte, or, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { attendance, events, financialSettings, playerPayments, players, playersToTeams, teams, users } from '../db/schema';
 import { teamlessPlayer } from '../lib/teamlessPlayer';
@@ -180,30 +180,41 @@ export type ClubPlayer = {
  * linked by email to one of its accounts while on no team yet. Inactive
  * players stay in — an archived player can still owe money.
  */
-export async function clubPlayers(clubId: number, teamId: number | null = null): Promise<ClubPlayer[]> {
-    const teamRows = await db.select({ id: teams.id, name: teams.name, isActive: teams.isActive }).from(teams).where(eq(teams.clubId, clubId));
+/** Club-level rows a caller already read in the same request (the roster does). */
+export type ClubPreload = {
+    clubTeams?: Array<{ id: number; name: string; isActive: boolean | null }>;
+    /** Trimmed, lower-cased emails of the club's accounts. */
+    clubEmails?: string[];
+};
+
+export async function clubPlayers(clubId: number, teamId: number | null = null, preload: ClubPreload = {}): Promise<ClubPlayer[]> {
+    const teamRows = preload.clubTeams
+        ?? await db.select({ id: teams.id, name: teams.name, isActive: teams.isActive }).from(teams).where(eq(teams.clubId, clubId));
     const scopedTeams = teamId != null ? teamRows.filter((team) => team.id === teamId) : teamRows;
     const teamName = new Map(scopedTeams.map((team) => [team.id, team.name]));
     const teamIds = scopedTeams.map((team) => team.id);
 
-    const byId = new Map<number, PlayerRow>();
+    // One query (Val 4): on a team (legacy column or membership) or — club-wide
+    // only — linked by email while on no team. It used to be three.
+    const conditions = [];
     if (teamIds.length) {
-        const [direct, members] = await Promise.all([
-            db.select().from(players).where(inArray(players.teamId, teamIds)),
-            db.select({ player: players }).from(playersToTeams).innerJoin(players, eq(playersToTeams.playerId, players.id)).where(inArray(playersToTeams.teamId, teamIds)),
-        ]);
-        direct.forEach((player) => byId.set(player.id, player));
-        members.forEach((row) => byId.set(row.player.id, row.player));
+        conditions.push(
+            inArray(players.teamId, teamIds),
+            inArray(players.id, db.select({ id: playersToTeams.playerId }).from(playersToTeams).where(inArray(playersToTeams.teamId, teamIds))),
+        );
     }
     if (teamId == null) {
-        const emails = (await db.select({ email: users.email }).from(users).where(eq(users.clubId, clubId)))
-            .map((user) => user.email.trim().toLowerCase())
-            .filter(Boolean);
-        if (emails.length) {
-            // Only players on no team: another club's player is never ours (lib/teamlessPlayer.ts).
-            const linked = await db.select().from(players).where(and(inArray(sql<string>`lower(trim(${players.email}))`, emails), teamlessPlayer));
-            linked.forEach((player) => { if (!byId.has(player.id)) byId.set(player.id, player); });
-        }
+        const emails = preload.clubEmails
+            ?? (await db.select({ email: users.email }).from(users).where(eq(users.clubId, clubId)))
+                .map((user) => user.email.trim().toLowerCase())
+                .filter(Boolean);
+        // Only players on no team: another club's player is never ours (lib/teamlessPlayer.ts).
+        if (emails.length) conditions.push(and(inArray(sql<string>`lower(trim(${players.email}))`, emails), teamlessPlayer)!);
+    }
+    const byId = new Map<number, PlayerRow>();
+    if (conditions.length) {
+        const rows = await db.select().from(players).where(or(...conditions)).orderBy(asc(players.id));
+        rows.forEach((player) => byId.set(player.id, player));
     }
 
     const teamsOf = await teamIdsByPlayer(Array.from(byId.values()));
@@ -236,10 +247,49 @@ export function playerDisplayName(player: Pick<PlayerRow, 'name' | 'firstName' |
     return parts || player.name || player.email || 'Jucător';
 }
 
+type BalancesOptions = { teamId?: number | null; now?: Date; preload?: ClubPreload };
+
+/*
+ * Lot and Finanțe each ask for the same balances twice at once (the page and
+ * its summary), and the calculation is the heaviest read of the API. One
+ * computation per club (and team) is shared while it runs and for a couple of
+ * seconds after. Any write request drops it (middleware/balancesInvalidation.ts,
+ * at its start and when it finishes), so a screen reloaded after a payment,
+ * an edit or a new event never gets the old numbers.
+ */
+const BALANCES_SHARE_MS = 2_000;
+let balancesGeneration = 0;
+const sharedBalances = new Map<string, { generation: number; expiresAt: number; promise: Promise<PlayerBalance[]> }>();
+
+/** Forget every shared balances result (a write happened). */
+export function invalidateClubBalances() {
+    balancesGeneration += 1;
+    sharedBalances.clear();
+}
+
 /** What every player of the club (or of one team) owes, in one pass. */
-export async function clubBalances(clubId: number, options: { teamId?: number | null; now?: Date } = {}): Promise<PlayerBalance[]> {
+export async function clubBalances(clubId: number, options: BalancesOptions = {}): Promise<PlayerBalance[]> {
+    // A caller asking about another moment (tests, previews) gets its own run.
+    const startedAt = Date.now();
+    if (options.now && Math.abs(options.now.getTime() - startedAt) > 1_000) return computeClubBalances(clubId, options);
+
+    const key = `${clubId}|${options.teamId ?? ''}`;
+    let entry = sharedBalances.get(key);
+    if (!entry || entry.generation !== balancesGeneration || entry.expiresAt <= startedAt) {
+        const promise = computeClubBalances(clubId, options);
+        entry = { generation: balancesGeneration, expiresAt: startedAt + BALANCES_SHARE_MS, promise };
+        sharedBalances.set(key, entry);
+        promise.catch(() => {
+            if (sharedBalances.get(key)?.promise === promise) sharedBalances.delete(key);
+        });
+    }
+    // Callers sort and filter what they get: each gets its own copy.
+    return structuredClone(await entry.promise);
+}
+
+async function computeClubBalances(clubId: number, options: BalancesOptions): Promise<PlayerBalance[]> {
     const now = options.now ?? new Date();
-    const roster = await clubPlayers(clubId, options.teamId ?? null);
+    const roster = await clubPlayers(clubId, options.teamId ?? null, options.preload);
     if (!roster.length) return [];
     const playerIds = roster.map((entry) => entry.player.id);
     const allTeamIds = Array.from(new Set(roster.flatMap((entry) => entry.teamIds)));

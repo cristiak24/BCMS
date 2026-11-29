@@ -39,7 +39,7 @@ import { fitsMoneyColumn, roundMoney } from '../lib/money';
 import { sendRouteError } from '../lib/httpErrors';
 import { isValidBillingMonth, type ComputedFee } from '../lib/feeSchedule';
 import { compareBalances, summarizeBalance } from '../lib/balanceSummary';
-import { clubBalances, clubPlayers, collectedInRange, getClubFeeSettings, playerFees } from '../services/clubFinance';
+import { clubBalances, clubPlayers, collectedInRange, getClubFeeSettings, invalidateClubBalances, playerFees } from '../services/clubFinance';
 import { notifyPaymentRecorded } from '../lib/notifications';
 import { applyCheckoutSession, feeIdMetadata, PaymentReversalError, previewManualPayment, recordManualPayment, reverseManualPayment } from '../services/payments';
 import { clientIp } from '../middleware/rateLimit';
@@ -364,6 +364,8 @@ async function getCurrentPlayer(req: Request): Promise<CurrentPlayer> {
             })
             .returning();
         const createdPlayer = inserted[0];
+        // A new record on the club's books (a GET, so the write middleware misses it).
+        invalidateClubBalances();
 
         return {
             data: {
