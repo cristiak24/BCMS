@@ -1,4 +1,5 @@
 import {
+  type ComponentType,
   createContext,
   PropsWithChildren,
   useCallback,
@@ -8,8 +9,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ClerkProvider, useAuth, useClerk, useUser } from '@clerk/react';
-import { CLERK_PUBLISHABLE_KEY, setClerkInstance } from '../config/clerk';
+import { getClerk, setClerkInstance } from '../config/clerk';
+import { isChunkLoadError, reloadForStaleChunk } from '../src/lazyRoute';
+import type { ClerkState } from './clerkState';
 import {
   clearAuthSession,
   readAuthSession,
@@ -129,10 +131,75 @@ class DeadSessionError extends Error {
 // Provider
 // ────────────────────────────────────────────────────────────────────────────────
 
-function AuthBridge({ children }: PropsWithChildren) {
-  const clerk = useClerk();
-  const { isLoaded, isSignedIn, userId, getToken } = useAuth();
-  const { user: clerkUser } = useUser();
+// ── Clerk, loaded on demand ─────────────────────────────────────────────────
+// `@clerk/react` lives only in ./ClerkController, a chunk imported right after
+// the first render (not part of the initial bundle). Until it reports in,
+// Clerk is simply "not loaded yet" — exactly what useAuth() said while Clerk's
+// own script was still downloading, so nothing downstream changes.
+
+let latestClerk: ClerkState | null = null;
+let markClerkReady: (state: ClerkState) => void = () => undefined;
+const clerkReady = new Promise<ClerkState>((resolve) => {
+  markClerkReady = resolve;
+});
+
+// Registered at module load, before any screen mounts: a screen's first
+// request never goes out tokenless (that would 401 and sign the user out).
+// It waits for Clerk exactly like Clerk's own getToken() waits for its
+// script to load.
+setSessionTokenGetter(async () => {
+  await clerkReady;
+  return latestClerk ? latestClerk.getToken() : null;
+});
+
+type ClerkControllerComponent = ComponentType<{ onState: (state: ClerkState) => void }>;
+
+// Requested as soon as this module runs, next to the route chunks: it is not
+// part of the initial bundle (nothing waits for it to paint), but Clerk's own
+// script — which every signed-in request's token waits on — starts as early
+// as it did when Clerk was bundled. (Started after the first render instead,
+// clerk-js began ~1 s later on a throttled phone.)
+const clerkControllerImport = typeof window === 'undefined' ? null : import('./ClerkController');
+clerkControllerImport?.catch(() => undefined);
+
+function useClerkController() {
+  const [Controller, setController] = useState<ClerkControllerComponent | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (clerkControllerImport ?? import('./ClerkController')).then(
+      (module) => {
+        // undefined = a stale chunk already handled by a reload (src/lazyRoute.ts).
+        if (!cancelled && module?.default) setController(() => module.default);
+      },
+      (error) => {
+        if (isChunkLoadError(error) && reloadForStaleChunk()) return;
+        console.error('[AuthContext] Clerk failed to load:', error);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return Controller;
+}
+
+export function AuthProvider({ children }: PropsWithChildren) {
+  const ClerkController = useClerkController();
+  const [clerkState, setClerkState] = useState<ClerkState | null>(null);
+  const onClerkState = useCallback((state: ClerkState) => {
+    latestClerk = state;
+    markClerkReady(state);
+    setClerkState(state);
+  }, []);
+
+  const clerk = clerkState?.clerk ?? null;
+  const isLoaded = clerkState?.isLoaded ?? false;
+  const isSignedIn = clerkState?.isSignedIn ?? false;
+  const userId = clerkState?.userId ?? null;
+  const getToken = useCallback(
+    (options?: { skipCache?: boolean }) => (latestClerk ? latestClerk.getToken(options) : clerkReady.then((state) => state.getToken(options))),
+    [],
+  );
   // Stale-while-revalidate: a session persisted on this device renders the
   // shell on the very first frame. Waiting for Clerk's script + handshake AND
   // the /auth/me round trip before showing anything cost a returning user
@@ -155,7 +222,7 @@ function AuthBridge({ children }: PropsWithChildren) {
   // /auth/me again, which failed the token again… — an endless 401 → 429 loop
   // that kept the app on "Opening BCMS..." because `initializing` was only
   // cleared by the latest run and every run got superseded.
-  const clerkEmail = clerkUser?.primaryEmailAddress?.emailAddress ?? null;
+  const clerkEmail = clerkState?.email ?? null;
   const currentUser: CurrentUser = useMemo(() => {
     if (!isSignedIn || !userId) {
       return null;
@@ -164,16 +231,11 @@ function AuthBridge({ children }: PropsWithChildren) {
   }, [isSignedIn, userId, clerkEmail]);
 
   useEffect(() => {
-    if (isLoaded) {
+    if (isLoaded && clerk) {
       setClerkInstance(clerk);
     }
     return () => setClerkInstance(null);
   }, [clerk, isLoaded]);
-
-  useEffect(() => {
-    setSessionTokenGetter(() => getToken());
-    return () => setSessionTokenGetter(null);
-  }, [getToken]);
 
   useEffect(() => {
     if (!isLoaded) {
@@ -251,7 +313,7 @@ function AuthBridge({ children }: PropsWithChildren) {
         if (error instanceof DeadSessionError) {
           console.warn('[AuthContext] Clerk session is no longer valid; signing out.');
           try {
-            await clerk.signOut();
+            await (clerk ?? (await getClerk())).signOut();
           } catch {
             // The session may already be gone server-side; local cleanup below
             // is what matters.
@@ -311,8 +373,9 @@ function AuthBridge({ children }: PropsWithChildren) {
     // right after clerk.setActive(), before React has re-rendered, so the
     // closure still says "signed out" and the profile was never loaded here —
     // a failed profile load then left the user on /login with no message.
-    const liveUser: CurrentUser = clerk.user
-      ? { uid: clerk.user.id, email: clerk.user.primaryEmailAddress?.emailAddress ?? null }
+    const live = clerk ?? (await getClerk());
+    const liveUser: CurrentUser = live.user
+      ? { uid: live.user.id, email: live.user.primaryEmailAddress?.emailAddress ?? null }
       : currentUser;
 
     if (!liveUser) {
@@ -332,7 +395,9 @@ function AuthBridge({ children }: PropsWithChildren) {
     // Push stops on this device first, while the token still works: the next
     // person on a shared phone must not get this account's notifications.
     await unsubscribeOnSignOut();
-    await clerk.signOut();
+    // Signing out before Clerk finished loading waits for it (as the old
+    // useClerk() handle did).
+    await (clerk ?? (await getClerk())).signOut();
     setProfileMissing(false);
     // A parent's child selection must not leak into the next account on this device.
     setActiveChildId(null);
@@ -359,18 +424,9 @@ function AuthBridge({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {/* Next to the app, not around it: mounting Clerk re-mounts nothing. */}
+      {ClerkController ? <ClerkController onState={onClerkState} /> : null}
     </AuthContext.Provider>
-  );
-}
-
-export function AuthProvider({ children }: PropsWithChildren) {
-  return (
-    // prefetchUI={false}: we drive Clerk headlessly (custom login/signup
-    // forms), so its prebuilt UI bundle (~220 kB over four requests, fetched
-    // on every cold start) was pure overhead on the critical path.
-    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} prefetchUI={false} telemetry={false}>
-      <AuthBridge>{children}</AuthBridge>
-    </ClerkProvider>
   );
 }
 

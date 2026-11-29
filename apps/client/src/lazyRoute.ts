@@ -44,7 +44,7 @@ function track<T>(promise: Promise<T>) {
   });
 }
 
-function isChunkLoadError(error: unknown) {
+export function isChunkLoadError(error: unknown) {
   const message = error instanceof Error ? error.message : String(error ?? '');
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch|MIME type|ChunkLoadError|Unable to preload CSS/i.test(message);
 }

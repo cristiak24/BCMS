@@ -841,9 +841,9 @@ function PlayerHomeScreen() {
   // search box and its own avatar button, duplicating both of the header's.
   const { setSearchPlaceholder, searchValue, setSearchValue } = useHeader();
   // Remembered per account and selected child (hooks/useCachedState): the
-  // home paints last time's figures at once; loadData refreshes them — its
-  // requests run in sequence (base data, FRB fixtures, attendance), so the
-  // wait used to be the longest of the three homes.
+  // home paints last time's figures at once; loadData refreshes them in two
+  // rounds (base data with the family check, then FRB fixtures and attendance
+  // side by side).
   const [playerAttendance, setPlayerAttendance] = useCachedState<PlayerAttendanceSummary | null>('player-home.attendance', null);
   const [attendanceRecords, setAttendanceRecords] = useCachedState<PlayerAttendanceRecord[]>('player-home.records', []);
   const [events, setEvents, eventsFromCache] = useCachedState<HubEvent[]>('player-home.events', []);
@@ -877,24 +877,33 @@ function PlayerHomeScreen() {
     setAttendanceWarning(null);
 
     try {
-      // No child linked: nothing to load (/players/me answered 404 on every visit).
-      if (session?.role === 'parent' && (await loadFamily()).children.length === 0) {
-        setEvents([]);
-        return;
-      }
       // Last HISTORY_MONTHS months onward: enough for results, form, the
       // attendance strip and month-over-month volume. This used to fetch the
       // club's entire history on every visit to the home screen.
-      // The player's own answers for what comes next (Val 3); never blocks the page.
-      void loadMyResponses(new Date(Date.now() - 24 * 60 * 60 * 1000), new Date(Date.now() + 60 * 24 * 60 * 60 * 1000)).catch(() => undefined);
       const historyStart = new Date();
       historyStart.setMonth(historyStart.getMonth() - HISTORY_MONTHS, 1);
       historyStart.setHours(0, 0, 0, 0);
 
-      const [allEvents, savedTeams, roster, myRecord] = await Promise.all([
+      // One round of requests, not three: the club data starts together with
+      // the parent's family check instead of after it. Only /players/me waits
+      // for that check (no child linked → it answered 404 on every visit).
+      const base = Promise.all([
         eventsApi.getEvents({ start: historyStart.toISOString() }),
         teamsApi.getTeams(),
         teamsApi.getRoster(),
+      ]);
+      // Handled below (or dropped for a childless parent): never an unhandled
+      // rejection while the family check is still on its way.
+      base.catch(() => undefined);
+      if (session?.role === 'parent' && (await loadFamily()).children.length === 0) {
+        setEvents([]);
+        return;
+      }
+      // The player's own answers for what comes next (Val 3); never blocks the page.
+      void loadMyResponses(new Date(Date.now() - 24 * 60 * 60 * 1000), new Date(Date.now() + 60 * 24 * 60 * 60 * 1000)).catch(() => undefined);
+
+      const [[allEvents, savedTeams, roster], myRecord] = await Promise.all([
+        base,
         teamsApi.getMyPlayerRecord().catch(() => null),
       ]);
 
@@ -920,6 +929,17 @@ function PlayerHomeScreen() {
       setStandingTeams(ownFrbTeams);
       const scopedTeams = ownFrbTeams.filter((team) => !syncedTeamIds.has(Number(team.id)));
 
+      // Own attendance and the live FRB fixtures both need only the events
+      // above: they load side by side (they used to run one after the other).
+      // From the start of the month too, so „Luna aceasta” sees every marked session.
+      const monthStart = new Date();
+      monthStart.setDate(1);
+      monthStart.setHours(0, 0, 0, 0);
+      const attendanceLoad = loadPlayerAttendanceDetails(session, sessionEvents, 20, monthStart).then(
+        (details) => ({ ok: true as const, details }),
+        (attendanceError: unknown) => ({ ok: false as const, attendanceError }),
+      );
+
       const frbEventGroups = await Promise.all(
         scopedTeams.map(async (team) => {
           const matches = await loadFrbMatchesForTeam(team);
@@ -932,15 +952,12 @@ function PlayerHomeScreen() {
       setEvents(dedupeHubEvents([...sessionEvents, ...frbEventGroups.flat()]));
       hasData.current = true;
 
-      try {
-        // From the start of the month too, so „Luna aceasta” sees every marked session.
-        const monthStart = new Date();
-        monthStart.setDate(1);
-        monthStart.setHours(0, 0, 0, 0);
-        const details = await loadPlayerAttendanceDetails(session, sessionEvents, 20, monthStart);
-        setPlayerAttendance(details.summary);
-        setAttendanceRecords(details.records);
-      } catch (attendanceError) {
+      const attendance = await attendanceLoad;
+      if (attendance.ok) {
+        setPlayerAttendance(attendance.details.summary);
+        setAttendanceRecords(attendance.details.records);
+      } else {
+        const { attendanceError } = attendance;
         setPlayerAttendance(null);
         setAttendanceRecords([]);
         setAttendanceWarning(attendanceError instanceof Error ? attendanceError.message : tr('Nu s-a putut încărca prezența.'));

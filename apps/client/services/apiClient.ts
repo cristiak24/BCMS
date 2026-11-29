@@ -101,8 +101,9 @@ let getterReady = new Promise<void>((resolve) => {
   notifyGetterReady = resolve;
 });
 const GETTER_WAIT_MS = 3000;
+const PEEK_WAIT_MS = 1500;
 
-/** Registered once by AuthContext with Clerk's session.getToken(). */
+/** Registered once by AuthContext at startup; it waits for Clerk (loaded on demand) to mint the token. */
 export function setSessionTokenGetter(getter: SessionTokenGetter | null) {
   sessionTokenGetter = getter;
   if (getter) {
@@ -121,7 +122,13 @@ export function setSessionTokenGetter(getter: SessionTokenGetter | null) {
 export async function peekSessionToken(): Promise<string | null> {
   if (!sessionTokenGetter) return null;
   try {
-    return await sessionTokenGetter();
+    // The getter is registered at startup and waits for Clerk (loaded on
+    // demand): a report sent while Clerk is still loading goes without a
+    // token after a short wait instead of hanging on it.
+    return await Promise.race([
+      sessionTokenGetter(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), PEEK_WAIT_MS)),
+    ]);
   } catch {
     return null;
   }
