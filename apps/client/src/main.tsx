@@ -1,11 +1,12 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-// Self-hosted Inter (variable, unicode-range subsets incl. latin-ext for ș/ț).
-// Bundled rather than pulled from Google Fonts so no visitor IP leaves for a
-// third-party CDN, and the face is identical on macOS, Windows and Android.
-import '@fontsource-variable/inter';
-// Display face for headings and big numerals (L12 so far): rounder and warmer than Inter.
-import '@fontsource-variable/plus-jakarta-sans';
+// Self-hosted Inter (variable, unicode-range subsets) and Plus Jakarta Sans, the
+// display face for headings and big numerals (L12 so far). Bundled rather than
+// pulled from Google Fonts so no visitor IP leaves for a third-party CDN, and
+// the face is identical on macOS, Windows and Android. fonts.css is the
+// @fontsource-variable faces with ă/ș/ț from a ~3 kB Romanian subset instead of
+// the whole latin-ext file.
+import './fonts/fonts.css';
 import './theme/tokens.css';
 import './web/styles.css';
 import '../global.css';

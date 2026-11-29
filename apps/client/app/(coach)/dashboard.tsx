@@ -41,6 +41,7 @@ const WEEK_MS = 7 * 24 * 3600000;
 
 /** Sessions shown on the panel before it starts competing with /schedule. */
 const SESSION_LIMIT = 5;
+const COACH_HOME_DAYS_AHEAD = 60;
 
 /** Roster entries in the focus rail — a list, not a report. */
 const FOCUS_LIMIT = 5;
@@ -158,12 +159,14 @@ export default function CoachDashboardScreen() {
     setError(null);
 
     try {
-      // Upcoming only (plus today): the panel never shows past sessions, and
-      // this used to download the club's whole history.
+      // Upcoming only (plus today), and at most 60 days ahead: the panel never
+      // shows past sessions, and an open end downloaded every future event.
       const since = new Date();
       since.setHours(0, 0, 0, 0);
+      const until = new Date(since);
+      until.setDate(until.getDate() + COACH_HOME_DAYS_AHEAD);
       const [eventRows, teamRows, rosterRows, rosterSummary] = await Promise.all([
-        eventsApi.getEvents({ start: since.toISOString() }),
+        eventsApi.getEvents({ start: since.toISOString(), end: until.toISOString() }),
         teamsApi.getTeams(),
         teamsApi.getRoster(),
         teamsApi.getRosterSummary().catch(() => null),
