@@ -1,7 +1,7 @@
 import { Router, type Response } from 'express';
 import { and, asc, eq } from 'drizzle-orm';
 import { authenticate, requireRoles, type AuthenticatedRequest } from '../middleware/auth';
-import { rateLimit } from '../middleware/rateLimit';
+import { clientIp, rateLimit } from '../middleware/rateLimit';
 import { clientErrorMessage } from '../lib/httpErrors';
 import { db } from '../db';
 import { teams } from '../db/schema';
@@ -55,7 +55,7 @@ async function audit(req: AuthenticatedRequest, action: string, entityId: number
         actorRole: req.user?.role ?? null,
         clubId: req.user?.clubId ?? null,
         metadata,
-        ipAddress: req.ip ?? null,
+        ipAddress: clientIp(req),
         userAgent: req.get('user-agent') ?? null,
     }).catch(() => undefined);
 }
@@ -153,7 +153,7 @@ router.put('/team-codes/:teamId', mutateLimit, async (req: AuthenticatedRequest,
             actorRole: req.user?.role ?? null,
             clubId: req.user?.clubId ?? null,
             metadata: null,
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         }).catch(() => undefined);
         res.json({ ...team, enabled });
@@ -185,7 +185,7 @@ router.post('/team-codes/:teamId/rotate', mutateLimit, async (req: Authenticated
                     actorRole: req.user?.role ?? null,
                     clubId: req.user?.clubId ?? null,
                     metadata: null,
-                    ipAddress: req.ip ?? null,
+                    ipAddress: clientIp(req),
                     userAgent: req.get('user-agent') ?? null,
                 }).catch(() => undefined);
                 res.json(updated);

@@ -109,14 +109,29 @@ router.post('/complete-signup', authenticate, async (_req: AuthenticatedRequest,
 // POST /api/auth/superadmin/create-admin-invite
 router.post('/superadmin/create-admin-invite', authenticate, requireSuperadmin, async (req: AuthenticatedRequest, res: any) => {
     try {
+        // The console form (components/user-access/InviteForm.tsx) sends
+        // { name, email, clubName }; the route used to read only clubId and
+        // never passed a name, so every call failed (audit P3-12).
+        const body = req.body ?? {};
+        const fullName = String(body.fullName ?? body.name ?? '');
+        let clubId = Number(body.clubId);
+        if (!(Number.isInteger(clubId) && clubId > 0) && typeof body.clubName === 'string' && body.clubName.trim()) {
+            const normalizedName = body.clubName.trim().replace(/\s+/g, ' ').toLowerCase();
+            const [club] = await db.select({ id: clubs.id }).from(clubs).where(eq(clubs.normalizedName, normalizedName)).limit(1);
+            if (!club) {
+                return res.status(404).json({ error: 'Clubul nu există. Creează-l întâi din consola super admin.' });
+            }
+            clubId = club.id;
+        }
         const result = await createSuperAdminInvitation({
-            email: String(req.body?.email ?? ''),
+            email: String(body.email ?? ''),
+            fullName,
             role: 'admin',
-            clubId: Number(req.body?.clubId),
+            clubId,
         }, {
             user: req.user,
             clerkUser: req.clerkUser,
-            ip: req.ip,
+            ip: clientIp(req),
             userAgent: req.get('user-agent') ?? undefined,
         });
 
@@ -157,7 +172,7 @@ router.post('/complete-invite-signup', signupIpLimiter, authenticate, signupUidL
             body: req.body,
             identity: { uid: identity.uid, email: identity.email || '' },
             existingUser: req.user ? { id: req.user.id, status: req.user.status } : null,
-            ip: req.ip ?? null,
+            ip: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         });
         res.status(outcome.status).json(outcome.body);

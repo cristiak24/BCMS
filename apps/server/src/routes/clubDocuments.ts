@@ -49,8 +49,14 @@ async function sendDocument(res: Response, doc: typeof clubDocuments.$inferSelec
     res.end(doc.data);
 }
 
+// Per IP (no account here): the HMAC can't be guessed, but nothing should get
+// to hammer the verifier or the bytea reads either (audit P3-9). A family
+// opening a few PDFs stays far below it.
+export const SHARED_LINK_LIMIT = 60;
+const sharedLinkLimiter = rateLimit({ bucket: 'club-documents:shared', limit: SHARED_LINK_LIMIT, windowMs: 60_000 });
+
 // Before `authenticate`: the signed token IS the credential here.
-router.get('/shared/:token', async (req, res) => {
+router.get('/shared/:token', sharedLinkLimiter, async (req, res) => {
     try {
         const secret = documentLinkSecret();
         const claim = secret ? verifyDocumentLink(String(req.params.token), secret) : null;

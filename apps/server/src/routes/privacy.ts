@@ -25,6 +25,7 @@ import { guardianChildren, resolveSelfPlayer } from '../lib/selfPlayer';
 import { writeAuditLog } from '../services/auditService';
 import { sendNotificationEmails } from '../lib/mailer';
 import { parseResolveInput, privacyDaysLeft, privacyDueAt, privacyRequestsPath } from '../lib/privacyRequests';
+import { clientIp } from '../middleware/rateLimit';
 
 const router = Router();
 router.use(authenticate);
@@ -134,7 +135,7 @@ router.get('/export', exportLimiter, async (req, res) => {
 
         void writeAuditLog({
             action: 'privacy.export', entityType: 'user', entityId: caller.id,
-            actorUserId: caller.id, actorRole: caller.role, clubId: caller.clubId, ipAddress: req.ip ?? null,
+            actorUserId: caller.id, actorRole: caller.role, clubId: caller.clubId, ipAddress: clientIp(req),
         });
     } catch (error) {
         console.error('[privacy] export failed:', error);
@@ -173,7 +174,7 @@ router.post('/erasure-request', writeLimiter, async (req, res) => {
             }
             void writeAuditLog({
                 action: 'privacy.erasure_requested', entityType: 'user', entityId: caller.id,
-                actorUserId: caller.id, actorRole: caller.role, clubId: caller.clubId, ipAddress: req.ip ?? null,
+                actorUserId: caller.id, actorRole: caller.role, clubId: caller.clubId, ipAddress: clientIp(req),
             });
         }
         res.status(201).json({ requested: true, alreadyOpen: false, requestedAt: created?.createdAt ?? new Date().toISOString() });
@@ -294,7 +295,7 @@ router.post('/requests/:id/resolve', writeLimiter, async (req, res) => {
         });
         void writeAuditLog({
             action: 'privacy.erasure_resolved', entityType: 'user', entityId: request.userId,
-            actorUserId: caller.id, actorRole: caller.role, clubId: request.clubId, ipAddress: req.ip ?? null,
+            actorUserId: caller.id, actorRole: caller.role, clubId: request.clubId, ipAddress: clientIp(req),
             metadata: { requestId: id, note: parsed.value.note },
         });
 

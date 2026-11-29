@@ -10,6 +10,7 @@ import {
 } from '../services/invitationsService';
 import { clientIp, rateLimit } from '../middleware/rateLimit';
 import { sendRouteError } from '../lib/httpErrors';
+import { checkRegistrationFields } from '../lib/profileInput';
 
 const router = Router();
 
@@ -39,7 +40,7 @@ router.post('/', authenticate, requireSuperadmin, async (req: AuthenticatedReque
       {
         user: req.user,
         clerkUser: req.clerkUser,
-        ip: req.ip,
+        ip: clientIp(req),
         userAgent: req.get('user-agent') ?? undefined,
       },
     );
@@ -124,12 +125,14 @@ router.post('/:token/accept', publicInviteLimiter, authenticate, async (req: Aut
 
 router.post('/registration/complete', authenticate, async (req: AuthenticatedRequest, res) => {
   try {
+    const fields = checkRegistrationFields(req.body);
+    if (!fields.ok) {
+      res.status(400).json({ error: fields.error });
+      return;
+    }
     const result = await completeUserRegistration({
       clerkUserId: req.clerkUser?.uid ?? '',
-      firstName: String(req.body?.firstName ?? ''),
-      lastName: String(req.body?.lastName ?? ''),
-      phone: req.body?.phone ?? null,
-      dateOfBirth: req.body?.dateOfBirth ?? null,
+      ...fields.data,
       // No avatarUrl: a picture is set only by uploading it (POST /api/profile/me/avatar).
       // Taking a URL here let anyone point their avatar at another person's
       // stored file, which the next upload then deleted (AUDIT-SECURITY-2026-11 P1-1).

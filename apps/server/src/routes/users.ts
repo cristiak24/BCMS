@@ -5,6 +5,7 @@ import { eq, asc, and } from 'drizzle-orm';
 import { authenticate, requireRoles, type AuthenticatedRequest } from '../middleware/auth';
 import { writeAuditLog } from '../services/auditService';
 import { loadAccountProfile } from '../lib/accountProfile';
+import { clientIp } from '../middleware/rateLimit';
 
 const router = Router();
 
@@ -218,7 +219,7 @@ router.patch('/:id', requireRoles(['admin']), async (req: AuthenticatedRequest, 
                 ...(typeof role === 'string' ? { previousRole: user.role, nextRole: role } : {}),
                 ...(trimmedName !== undefined ? { previousName: user.name, nextName: trimmedName } : {}),
             },
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         }).catch((error) => console.error('[users] audit log failed:', error));
 

@@ -5,7 +5,7 @@ import { accessRequests, attendance, auditLogs, clubDocuments, clubInviteCodes, 
 import { db } from '../db';
 import { createSuperAdminInvitation, isVisiblePendingInvite, resendClubInvitation } from '../services/invitationsService';
 import { listAuditLogs, writeAuditLog } from '../services/auditService';
-import { rateLimit } from '../middleware/rateLimit';
+import { clientIp, rateLimit } from '../middleware/rateLimit';
 import { sendRouteError } from '../lib/httpErrors';
 import { getOrCompute, invalidate } from '../lib/microCache';
 import { deleteClerkUser } from '../lib/clerkAuth';
@@ -203,7 +203,7 @@ router.post('/accounts/invitations', rateLimit({ bucket: 'club-admin:invite', li
             {
                 user: req.user,
                 clerkUser: req.clerkUser,
-                ip: req.ip,
+                ip: clientIp(req),
                 userAgent: req.get('user-agent') ?? undefined,
             },
         );
@@ -424,7 +424,7 @@ router.post('/accounts/:id/resend', rateLimit({ bucket: 'club-admin:invite', lim
             {
                 user: req.user,
                 clerkUser: req.clerkUser,
-                ip: req.ip,
+                ip: clientIp(req),
                 userAgent: req.get('user-agent') ?? undefined,
             },
         );

@@ -42,6 +42,7 @@ import { compareBalances, summarizeBalance } from '../lib/balanceSummary';
 import { clubBalances, clubPlayers, collectedInRange, getClubFeeSettings, playerFees } from '../services/clubFinance';
 import { notifyPaymentRecorded } from '../lib/notifications';
 import { applyCheckoutSession, feeIdMetadata, PaymentReversalError, previewManualPayment, recordManualPayment, reverseManualPayment } from '../services/payments';
+import { clientIp } from '../middleware/rateLimit';
 
 const router = Router();
 
@@ -104,12 +105,11 @@ function financeAuditActor(req: Request) {
         actorUserId: authed.user?.id ?? null,
         actorUid: authed.clerkUser?.uid ?? null,
         actorRole: authed.user?.role ?? null,
-        ipAddress: req.ip ?? null,
+        ipAddress: clientIp(req),
         userAgent: req.get('user-agent') ?? null,
     };
 }
 
-const DEFAULT_STRIPE_PUBLISHABLE_KEY = 'pk_test_51TP7NnCFpLYWSHx5i7EAuPRWUXgoP0lxHFIqDIGvyQOpNIbu4VOg2IMg7H8LW5HgTslJVudDxe3xnGXgRIubcVbA00swDdrRS0';
 const DEFAULT_PAYMENT_CURRENCY = (process.env.STRIPE_CURRENCY || 'ron').trim().toLowerCase();
 const FINANCE_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED_FINANCE_UPLOAD_MIME_TYPES = new Set([
@@ -219,8 +219,17 @@ type AdminRecentPayment = {
 
 let stripeClient: InstanceType<typeof Stripe> | null = null;
 
+// No fallback key: a hardcoded test key used to stand in silently, so a live
+// deployment without STRIPE_PUBLISHABLE_KEY looked configured (audit P3-7).
+// Checkout redirects to Stripe's hosted page, so the client never needs it.
 function getStripePublishableKey() {
-    return process.env.STRIPE_PUBLISHABLE_KEY?.trim() || DEFAULT_STRIPE_PUBLISHABLE_KEY;
+    return process.env.STRIPE_PUBLISHABLE_KEY?.trim() || '';
+}
+
+/** live/test from the keys actually set (`configured: false` says when none is). */
+function stripeMode(): 'live' | 'test' {
+    const key = process.env.STRIPE_SECRET_KEY?.trim() || process.env.STRIPE_PUBLISHABLE_KEY?.trim() || '';
+    return /^(sk|rk|pk)_live_/.test(key) ? 'live' : 'test';
 }
 
 function getStripe() {
@@ -329,34 +338,19 @@ function getPaymentsReturnUrl(req: Request) {
     );
 }
 
-/**
- * The caller's email from the identity `authenticate` already verified — the
- * token used to be verified a second time here, a Clerk round trip per
- * request (WP7-F2).
- */
-function getRequesterEmail(req: Request) {
-    const authed = req as AuthenticatedRequest;
-    return authed.clerkUser?.email ?? authed.user?.email ?? null;
-}
-
 async function getCurrentPlayer(req: Request): Promise<CurrentPlayer> {
-    const email = getRequesterEmail(req);
-    if (!email) {
+    // The row `authenticate` linked to the verified Clerk identity — the
+    // account used to be looked up again by email (audit P3-4).
+    const user = (req as AuthenticatedRequest).user;
+    if (!user) {
         throw Object.assign(new Error('Trebuie să fii autentificat ca să vezi plățile.'), { statusCode: 401 });
     }
 
-    const userRows = await db
-        .select()
-        .from(pgUsers)
-        .where(sql`lower(${pgUsers.email}) = ${email.trim().toLowerCase()}`)
-        .limit(1);
-    const user = userRows[0];
-    // A parent pays for their selected child; a player for themselves (lib/selfPlayer.ts).
     // A parent pays for their selected child; a player for their own record —
     // both resolved the one way every player screen does (lib/selfPlayer.ts).
-    const player = user ? await resolveSelfPlayer(user, requestedChildId(req)) : null;
+    const player = await resolveSelfPlayer(user, requestedChildId(req));
 
-    if (!player && user?.role === 'player') {
+    if (!player && user.role === 'player') {
         const inserted = await db
             .insert(pgPlayers)
             .values({
@@ -387,7 +381,7 @@ async function getCurrentPlayer(req: Request): Promise<CurrentPlayer> {
     }
 
     if (!player) {
-        throw Object.assign(new Error(user?.role === 'parent'
+        throw Object.assign(new Error(user.role === 'parent'
             ? 'Contul tău nu este încă legat de niciun copil.'
             : 'Nu am găsit profilul de jucător al acestui cont.'), { statusCode: 404 });
     }
@@ -400,7 +394,10 @@ async function getCurrentPlayer(req: Request): Promise<CurrentPlayer> {
             lastName: player.lastName,
             email: player.email,
             teamId: player.teamId,
-            clubId: user?.clubId,
+            // The club of the player's own team, not the payer's: fees, the
+            // Stripe payout account and the settings follow the player
+            // (audit P3-5). A player on no team belongs to the payer's club.
+            clubId: await getPlayerClubId({ ...player, clubId: null }) ?? user.clubId,
             status: player.status,
             createdAt: player.createdAt,
         },
@@ -955,7 +952,7 @@ export async function stripeWebhookHandler(req: Request, res: Response) {
     if (!event) {
         const message = lastError instanceof Error ? lastError.message : 'Invalid Stripe webhook signature.';
         console.error('[POST /api/finance/stripe/webhook] signature error:', message);
-        res.status(400).send(`Webhook Error: ${message}`);
+        res.status(400).json({ error: 'Invalid signature' });
         return;
     }
 
@@ -1355,7 +1352,7 @@ router.get('/stripe/config', async (req, res) => {
 
     res.json({
         provider: 'stripe',
-        mode: publishableKey.startsWith('pk_live_') ? 'live' : 'test',
+        mode: stripeMode(),
         currency: DEFAULT_PAYMENT_CURRENCY,
         configured: secretConfigured,
         secretKeyConfigured: secretConfigured,

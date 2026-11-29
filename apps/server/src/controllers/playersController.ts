@@ -41,7 +41,11 @@ const SENSITIVE_ROSTER_FIELDS = [
     'email', 'medicalCheckExpiry', 'attendanceRate', 'paymentStatus',
     'phone', 'guardianName', 'guardianPhone', 'guardian2Name', 'guardian2Phone',
     'birthDate', 'attendanceAttended', 'attendanceCounted',
+    // The internal account id of a teammate (audit P3-3).
+    'userId',
 ] as const;
+
+export const EMAIL_UNAVAILABLE_ERROR = 'Acest email nu poate fi folosit pentru această fișă. Verifică adresa sau folosește alta.';
 
 function toSafeRosterRow<T extends Record<string, unknown>>(row: T): T {
     const safe = { ...row };
@@ -966,8 +970,12 @@ export const playersController = {
                     const [taken] = await db.select({ id: players.id }).from(players)
                         .where(and(sql`lower(trim(${players.email})) = ${nextEmail}`, sql`${players.id} <> ${playerId}`))
                         .limit(1);
+                    // Stays platform-wide (the address is what a sign-in claims,
+                    // lib/selfPlayer.ts), but the answer no longer says where
+                    // the other record is — „din lot” was also sent when it
+                    // was another club's player (audit P3-1).
                     if (taken) {
-                        return res.status(409).json({ error: 'Acest email este deja folosit de alt jucător din lot.' });
+                        return res.status(409).json({ error: EMAIL_UNAVAILABLE_ERROR });
                     }
                 }
             }

@@ -63,9 +63,21 @@ export function contentDisposition(fileName: string, disposition: 'inline' | 'at
 
 export const DOCUMENT_LINK_TTL_MS = 5 * 60 * 1000;
 
-/** Dedicated secret if configured, else one derived from the Clerk key (always set in prod). */
+let warnedSharedSecret = false;
+
+/**
+ * Dedicated secret if configured, else one derived from the Clerk key (always
+ * set in prod). DOCUMENT_LINK_SECRET keeps a leak of one key from also
+ * forging document links (audit P3-9); the fallback stays so links keep
+ * working until it is set on Render.
+ */
 export function documentLinkSecret(env: NodeJS.ProcessEnv = process.env): Buffer | null {
-    const base = env.DOCUMENT_LINK_SECRET?.trim() || env.CLERK_SECRET_KEY?.trim();
+    const dedicated = env.DOCUMENT_LINK_SECRET?.trim();
+    if (!dedicated && env.NODE_ENV === 'production' && !warnedSharedSecret) {
+        warnedSharedSecret = true;
+        console.warn('[club-documents] DOCUMENT_LINK_SECRET is not set; document links are signed with a key derived from CLERK_SECRET_KEY.');
+    }
+    const base = dedicated || env.CLERK_SECRET_KEY?.trim();
     return base ? createHash('sha256').update(`bcms:club-document-link:${base}`).digest() : null;
 }
 

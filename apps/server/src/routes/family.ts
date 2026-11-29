@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { and, eq, inArray } from 'drizzle-orm';
 import { authenticate, type AuthenticatedRequest, type User } from '../middleware/auth';
-import { rateLimit } from '../middleware/rateLimit';
+import { clientIp, rateLimit } from '../middleware/rateLimit';
 import { db } from '../db';
 import { familyJoinRequests, playerGuardians, players, playersToTeams, teams, users } from '../db/schema';
 import { guardianChildren, teamIdsOfPlayers } from '../lib/selfPlayer';
@@ -201,7 +201,7 @@ router.post('/players/:id/invites', limiter, async (req: AuthenticatedRequest, r
             actorRole: req.user?.role ?? null,
             clubId: managed.clubId,
             metadata: null,
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         }).catch(() => undefined);
         res.status(201).json({ token: invite.token, expiresAt: invite.expiresAt, childName: `${managed.player.firstName ?? ''} ${managed.player.lastName ?? ''}`.trim() });

@@ -5,12 +5,13 @@ import {
     approveManageAccessRequest,
     denyManageAccessRequest,
     ensureClubForUser,
+    NoClubError,
     generateClubInviteLink,
     getActiveClubInviteLink,
     InviteTeamError,
     listManageAccessRequests,
 } from '../lib/manageAccessService';
-import { rateLimit } from '../middleware/rateLimit';
+import { clientIp, rateLimit } from '../middleware/rateLimit';
 import { sendRouteError } from '../lib/httpErrors';
 import { writeAuditLog } from '../services/auditService';
 import type { InviteRole } from '../types/manageAccess';
@@ -47,6 +48,7 @@ router.get('/requests', async (req, res) => {
         const requests = await listManageAccessRequests(user);
         res.json(requests);
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         console.error('Failed to list access requests:', error);
         res.status(500).json({ error: 'Could not load access requests.' });
     }
@@ -84,11 +86,12 @@ router.post('/requests/:id/approve', mutateLimiter, async (req: AuthenticatedReq
             actorRole: user.role ?? null,
             clubId: result.clubId,
             metadata: { targetUserId: result.targetUserId, role: result.role },
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         });
         res.status(204).end();
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         const status = error instanceof Error && error.message.includes('not found') ? 404 : 400;
         sendRouteError(res, error, { status, fallback: 'Nu am putut aproba cererea.', log: 'Approve access request failed:' });
     }
@@ -118,11 +121,12 @@ router.post('/requests/:id/deny', mutateLimiter, async (req: AuthenticatedReques
             actorRole: user.role ?? null,
             clubId: result.clubId,
             metadata: { targetUserId: result.targetUserId, role: result.role },
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         });
         res.status(204).end();
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         const status = error instanceof Error && error.message.includes('not found') ? 404 : 400;
         sendRouteError(res, error, { status, fallback: 'Nu am putut respinge cererea.', log: 'Deny access request failed:' });
     }
@@ -151,6 +155,7 @@ router.get('/invite-links/active', async (req, res) => {
         const inviteLink = await getActiveClubInviteLink(user, role, teamId);
         res.json(inviteLink);
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         if (error instanceof InviteTeamError) {
             res.status(400).json({ error: error.message });
             return;
@@ -196,11 +201,12 @@ router.post('/invite-links/generate', inviteLimiter, async (req: AuthenticatedRe
             actorRole: user.role ?? null,
             clubId: inviteLink.clubId,
             metadata: { role: inviteLink.role, refreshIntervalMinutes: inviteLink.refreshIntervalMinutes, teamId: inviteLink.teamId },
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         });
         res.status(201).json(inviteLink);
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         if (error instanceof InviteTeamError) {
             res.status(400).json({ error: error.message });
             return;
@@ -222,6 +228,7 @@ router.get('/invite-codes', async (req, res) => {
         const club = await ensureClubForUser(user);
         res.json(await listClubInviteCodes(club.id));
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         console.error('Failed to list invite codes:', error);
         res.status(500).json({ error: 'Could not load invite codes.' });
     }
@@ -264,11 +271,12 @@ router.post('/invite-codes', inviteLimiter, async (req: AuthenticatedRequest, re
             actorRole: user.role ?? null,
             clubId: club.id,
             metadata: { role: code.role, maxUses: code.maxUses, expiresAt: code.expiresAt, teamId: code.teamId },
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         });
         res.status(201).json(code);
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         sendRouteError(res, error, { fallback: 'Nu am putut crea codul de invitație.', log: 'Failed to create invite code:' });
     }
 });
@@ -301,11 +309,12 @@ router.post('/invite-codes/:id/revoke', mutateLimiter, async (req: Authenticated
             actorRole: user.role ?? null,
             clubId: club.id,
             metadata: null,
-            ipAddress: req.ip ?? null,
+            ipAddress: clientIp(req),
             userAgent: req.get('user-agent') ?? null,
         });
         res.json(revoked);
     } catch (error) {
+        if (error instanceof NoClubError) return res.status(400).json({ error: error.message });
         console.error('Failed to revoke invite code:', error);
         res.status(500).json({ error: 'Could not revoke the invite code.' });
     }

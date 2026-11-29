@@ -1,10 +1,8 @@
 import {
     approveAccessRequest,
-    assignUserClub,
     createInviteLink,
     deactivateActiveInviteLinks,
     denyAccessRequest,
-    ensureDefaultClub,
     findInviteLinkByTokenHash,
     getAccessRequestById,
     getActiveInviteLinkForClubRole,
@@ -20,6 +18,22 @@ import { findClubTeam } from './clubInviteCodes';
 import { roleLabel } from './accessNotices';
 import { notifyRequester } from './accessNotify';
 
+export const NO_CLUB_ERROR = 'Contul tău nu aparține niciunui club.';
+
+/** Thrown when the caller has no club to manage; routes answer 400. */
+export class NoClubError extends Error {
+    readonly statusCode = 400;
+    constructor() {
+        super(NO_CLUB_ERROR);
+    }
+}
+
+/**
+ * The caller's own club. A superadmin without one used to be attached for
+ * good to the first club in the table (or to a club created on the spot) on
+ * their first /manage-access call (audit P3-10); now nothing is written and
+ * the call is refused — a superadmin manages clubs from the console.
+ */
 export async function ensureClubForUser(user: AppUserContext) {
     if (user.clubId != null) {
         const existingClub = await getClubById(user.clubId);
@@ -27,12 +41,7 @@ export async function ensureClubForUser(user: AppUserContext) {
             return existingClub;
         }
     }
-
-    const defaultClub = await ensureDefaultClub();
-
-    await assignUserClub(user.id, defaultClub.id);
-
-    return defaultClub;
+    throw new NoClubError();
 }
 
 export async function listManageAccessRequests(user: AppUserContext) {

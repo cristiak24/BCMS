@@ -58,37 +58,6 @@ export async function getClubById(clubId: number) {
     return rows[0] ?? null;
 }
 
-export async function ensureDefaultClub() {
-    const clubRows = await db.select().from(clubs).limit(1);
-    const existingClub = clubRows[0];
-
-    if (existingClub) {
-        return existingClub;
-    }
-
-    const teamRows = await db.select({ name: teams.name }).from(teams).limit(1);
-    const firstTeamName = teamRows[0]?.name;
-
-    const club = {
-        name: firstTeamName ? `${firstTeamName} Club` : 'Aura Hoops Club',
-        createdBy: 'system',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-    };
-
-    const inserted = await db.insert(clubs).values(club).returning();
-    return inserted[0];
-}
-
-export async function assignUserClub(userId: number, clubId: number) {
-    const updated = await db.update(users)
-        .set({ clubId })
-        .where(eq(users.id, userId))
-        .returning();
-    
-    return updated.length > 0 ? (updated[0] as unknown as UserDoc) : null;
-}
-
 export async function listClubAccessRequests(clubId: number) {
     const rows = await db.select().from(accessRequests)
         .where(eq(accessRequests.clubId, clubId))

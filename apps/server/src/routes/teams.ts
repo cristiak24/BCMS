@@ -7,7 +7,7 @@ import { foldName, generateTeamCode } from '../lib/familyJoin';
 import { clubBalances } from '../services/clubFinance';
 import { roundMoney } from '../lib/money';
 import { attendancePeriod, attendancePeriodInfo, attendanceRate as rateInPeriod, attendanceSummary } from '../lib/attendanceRate';
-import { coachReadsTeam } from '../lib/coachScope';
+import { coachManagesTeam, coachReadsTeam } from '../lib/coachScope';
 import { toDate } from '../lib/dateUtils';
 import { auditRequest } from '../services/auditService';
 
@@ -47,11 +47,20 @@ const TEAM_LEVELS = ['national', 'municipal', 'initiere'] as const;
 // only staff get it — players and parents could otherwise pass it around.
 const TEAM_CODE_ROLES = new Set(['admin', 'coach', 'manager', 'superadmin']);
 
+// A coach gets the code of the teams they coach only (audit P3-2) — the
+// other squads' codes are the admin's to hand out.
+function mayReadInviteCode(team: typeof teams.$inferSelect, req?: AuthenticatedRequest) {
+    if (!req) return true;
+    const role = String(req.user?.role ?? '');
+    if (!TEAM_CODE_ROLES.has(role)) return false;
+    return role !== 'coach' || coachManagesTeam(team.coachId, req.user?.id);
+}
+
 function mapTeam(team: typeof teams.$inferSelect, req?: AuthenticatedRequest) {
     const { inviteCode, ...rest } = team;
     return {
         ...rest,
-        ...(req && !TEAM_CODE_ROLES.has(String(req.user?.role ?? '')) ? {} : { inviteCode }),
+        ...(mayReadInviteCode(team, req) ? { inviteCode } : {}),
         createdAt: team.createdAt ?? new Date().toISOString(),
         updatedAt: team.updatedAt ?? team.createdAt ?? new Date().toISOString(),
     };
