@@ -22,12 +22,17 @@ const KIND_COPY: Record<PushKind, { label: string; hint?: string }> = {
     rsvp_reminder: { label: tr('Cereri de confirmare'), hint: tr('Când antrenorul așteaptă răspunsul la un eveniment') },
     payment_overdue: { label: tr('Plăți restante') },
     rsvp_declined: { label: tr('Absențe anunțate'), hint: tr('Când cineva din echipă anunță că nu vine') },
+    announcement: { label: tr('Anunțuri'), hint: tr('Anunțurile clubului și ale antrenorului') },
 };
 
 function cardDescription(kinds: PushKind[]) {
-    return kinds.length === 1 && kinds[0] === 'rsvp_declined'
-        ? tr('Afli pe ecran când cineva anunță că nu vine, chiar cu aplicația închisă.')
-        : tr('Schimbările de program, cererile de confirmare și plățile restante apar pe ecran, chiar cu aplicația închisă.');
+    if (kinds.length === 1 && kinds[0] === 'announcement') {
+        return tr('Anunțurile clubului apar pe ecran, chiar cu aplicația închisă.');
+    }
+    if (!kinds.some((kind) => kind !== 'rsvp_declined' && kind !== 'announcement')) {
+        return tr('Afli pe ecran când cineva anunță că nu vine și când clubul trimite un anunț, chiar cu aplicația închisă.');
+    }
+    return tr('Schimbările de program, anunțurile, cererile de confirmare și plățile restante apar pe ecran, chiar cu aplicația închisă.');
 }
 
 function blockedSteps() {

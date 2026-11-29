@@ -32,6 +32,7 @@ import { eventTakesResponses } from '../../utils/rsvp';
 import { parseApiDate } from '../../utils/dates';
 import { NextSessionResponses } from '../../components/rsvp/RsvpStaffSummary';
 
+import AnnouncementsHomeCard from '../../components/announcements/AnnouncementsHomeCard';
 import { tr } from '../../i18n';
 /**
  * "Panou antrenor" — a digest, not an archive: a greeting with the very next
@@ -277,6 +278,9 @@ export default function CoachDashboardScreen() {
                 />
               </StatStrip>
             </PageHero>
+
+            {/* Announcements (Val 5): pinned or unread, and the latest one sent. */}
+            <AnnouncementsHomeCard variant="coach" role={session?.role} />
 
             <View className="flex-col xl:flex-row gap-4">
               <View className="flex-1 min-w-0 gap-4">

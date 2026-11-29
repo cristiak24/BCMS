@@ -22,6 +22,7 @@ export const ADMIN_MENU_ITEMS: { label: string; icon: AdminMenuIconName; href: s
     { label: tr('Acasă'), icon: 'grid-view', href: '/admin/dashboard', group: 'Club' },
     // One distinct glyph per entry: three shields (club, access, compliance)
     // and one silhouette for both Conturi and Lot read as the same item.
+    { label: tr('Anunțuri'), icon: 'campaign', href: '/admin/announcements', group: 'Club' },
     { label: tr('Clubul meu'), icon: 'domain', href: '/admin/my-club-admin', group: 'Club' },
     { label: tr('Documente'), icon: 'folder', href: '/admin/documents', group: 'Club' },
     { label: tr('Lot'), icon: 'groups', href: '/admin/roster', group: 'Oameni' },

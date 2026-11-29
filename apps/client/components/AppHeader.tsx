@@ -11,6 +11,7 @@ import { formatRelativeDate } from './myclub/teamDisplay';
 import type { AppNotification } from '../services/notificationsApi';
 
 import { tr } from '../i18n';
+import { announcementsPath } from '../utils/announcements';
 type AppHeaderProps = {
   title: string;
   subtitle?: string;
@@ -97,7 +98,10 @@ export default function AppHeader({
     // There is no deep-linkable per-event route on the player side (schedule
     // detail opens as an in-page modal, not a URL) — send them to the tab
     // that lists the event instead.
-    if (notification.type === 'payment_reminder' || notification.type === 'payment_recorded') {
+    if ((notification.type === 'announcement' || notification.type === 'announcement_reminder') && notification.announcementId != null) {
+      // Val 5: straight to the announcement (it is read with its notice).
+      router.push(`${announcementsPath(session?.role)}?a=${notification.announcementId}` as any);
+    } else if (notification.type === 'payment_reminder' || notification.type === 'payment_recorded') {
       router.push('/payments');
     } else if (notification.type === 'access_request') {
       router.push(session?.role === 'coach' ? '/coach/requests' : '/admin/manage-access');
@@ -524,11 +528,11 @@ function NotificationsPanel({
                     style={{ backgroundColor: notification.isRead ? 'transparent' : 'var(--c-surface-tint)' } as any}
                   >
                     <View className="w-9 h-9 rounded-[14px] items-center justify-center mt-0.5" style={{ backgroundColor: 'var(--c-surface-2)' } as any}>
-                      <MaterialIcons name="notifications" size={17} color="var(--c-brand-fg)" />
+                      <MaterialIcons name={notification.type === 'announcement' || notification.type === 'announcement_reminder' ? 'campaign' : 'notifications'} size={17} color="var(--c-brand-fg)" />
                     </View>
                     <View className="flex-1 min-w-0">
                       <Text className="text-[13px] font-black" style={{ color: 'var(--c-ink-strong)' }} numberOfLines={1}>
-                        {notification.title}
+                        {notification.type === 'announcement' ? tr('Anunț: {0}', { '0': notification.title }) : notification.title}
                       </Text>
                       <Text className="text-[12.5px] font-medium mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
                         {notification.message}

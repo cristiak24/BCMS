@@ -11,6 +11,7 @@ import AppHeader from '../../components/AppHeader';
 import { InstallBanner } from '../../components/pwa/InstallApp';
 import { MobileBottomNavigation, MobileNavigationSheet } from '../../components/MobileNavigation';
 import { privacyRequestsApi } from '../../services/privacyApi';
+import { useUnreadAnnouncements } from '../../hooks/useUnreadAnnouncements';
 import { navSectionPath } from '../../utils/navSection';
 
 // Pages that read the header search (useHeader().searchValue). Everywhere else
@@ -34,6 +35,7 @@ const MOBILE_NAV_ITEMS = [
 // see. Same pattern as the coach/player split in (tabs)/_layout.tsx.
 const ACCOUNTANT_MENU_ITEMS: typeof ADMIN_MENU_ITEMS = [
     { label: 'Finanțe', icon: 'payments', href: '/admin/finance' },
+    { label: 'Anunțuri', icon: 'campaign', href: '/admin/announcements' },
     { label: 'Documente', icon: 'folder', href: '/admin/documents' },
     { label: 'Contacte', icon: 'contacts', href: '/admin/contacts' },
 ];
@@ -48,6 +50,7 @@ const ACCOUNTANT_MOBILE_NAV_ITEMS = [
 // and open staff documents; every other admin screen answered them with 403s.
 const STAFF_MENU_ITEMS: typeof ADMIN_MENU_ITEMS = [
     { label: 'Program', icon: 'calendar-today', href: '/admin/schedule' },
+    { label: 'Anunțuri', icon: 'campaign', href: '/admin/announcements' },
     { label: 'Documente', icon: 'folder', href: '/admin/documents' },
     { label: 'Contacte', icon: 'contacts', href: '/admin/contacts' },
 ];
@@ -153,11 +156,15 @@ function AdminLayoutContent() {
         return () => { active = false; };
     }, [isClubAdmin, onPrivacyPage]);
 
+    // Unread announcements (Val 5) on „Anunțuri”.
+    const unreadAnnouncements = useUnreadAnnouncements(pathname.startsWith('/admin/announcements'));
+
     const availableMenuItems = useMemo(
         () => menuItems
             .filter((item) => !item.superadminOnly || isSuperadmin(session))
-            .map((item) => (item.href === '/admin/privacy' && openPrivacyRequests ? { ...item, badge: openPrivacyRequests } : item)),
-        [session, menuItems, openPrivacyRequests],
+            .map((item) => (item.href === '/admin/privacy' && openPrivacyRequests ? { ...item, badge: openPrivacyRequests } : item))
+            .map((item) => (item.href === '/admin/announcements' && unreadAnnouncements ? { ...item, badge: unreadAnnouncements } : item)),
+        [session, menuItems, openPrivacyRequests, unreadAnnouncements],
     );
 
     const isDashboard = pathname.includes('dashboard') || pathname === '/admin';

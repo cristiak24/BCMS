@@ -8,6 +8,8 @@ export interface AppNotification {
     message: string;
     eventId: number | null;
     playerId: number | null;
+    /** Val 5: the announcement it is about. */
+    announcementId?: number | null;
     isRead: boolean;
     createdAt: string;
 }

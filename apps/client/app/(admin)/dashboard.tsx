@@ -25,6 +25,7 @@ import ClubSetupCard from '../../components/dashboard/ClubSetupCard';
 import { NextSessionResponses } from '../../components/rsvp/RsvpStaffSummary';
 import { ATTENDANCE_PERIOD_LABEL } from '../../utils/attendanceRate';
 import { plural } from '../../utils/plural';
+import AnnouncementsHomeCard from '../../components/announcements/AnnouncementsHomeCard';
 
 /**
  * Admin home: the club at a glance.
@@ -873,6 +874,9 @@ export default function Dashboard() {
                 {/* Right: attention + results */}
                 <View className="w-full lg:w-[380px] xl:w-[420px] shrink-0 gap-5 ui-rise">
                   <View className="hidden lg:flex">{attentionCard}</View>
+
+                  {/* Announcements (Val 5): the club's latest three, with who confirmed. */}
+                  <AnnouncementsHomeCard variant="admin" role={session?.role} />
 
                   <SectionCard
                     title="Rezultate recente"

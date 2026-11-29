@@ -120,6 +120,8 @@ import {
   Flag,
   CloudOff,
   ChevronsRight,
+  Megaphone,
+  Pin,
 } from 'lucide-react';
 
 const Basketball = createLucideIcon('basketball', [
@@ -264,6 +266,9 @@ const iconMap: Record<string, typeof Circle> = {
   'star-border': Star,
   print: Printer,
   bookmark: Bookmark,
+  // Announcements (Val 5).
+  campaign: Megaphone,
+  'push-pin': Pin,
   'bookmark-border': Bookmark,
   'check-box': SquareCheck,
   'check-box-outline-blank': Square,

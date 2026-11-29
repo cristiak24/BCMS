@@ -11,6 +11,7 @@ import { MobileBottomNavigation, MobileNavigationSheet } from '../../components/
 import { PLAYER_FEATURE_FLAGS } from '../../config/playerFeatureFlags';
 import ChildSwitcher from '../../components/family/ChildSwitcher';
 import AssignedGamesBanner from '../../components/stats/AssignedGamesBanner';
+import { useUnreadAnnouncements } from '../../hooks/useUnreadAnnouncements';
 
 import { tr } from '../../i18n';
 const PLAYER_MENU_ITEMS = [
@@ -18,6 +19,7 @@ const PLAYER_MENU_ITEMS = [
     { href: '/schedule' as const, label: tr('Program'), icon: 'calendar-today' as const, match: 'schedule' },
     { href: '/attendance' as const, label: tr('Prezență'), icon: 'fact-check' as const, match: 'attendance' },
     { href: '/payments' as const, label: tr('Plăți'), icon: 'payments' as const, match: 'payments' },
+    { href: '/announcements' as const, label: tr('Anunțuri'), icon: 'campaign' as const, match: 'announcements' },
     { href: '/documents' as const, label: tr('Documente'), icon: 'folder' as const, match: 'documents' },
     { href: '/contacts' as const, label: tr('Contacte'), icon: 'contacts' as const, match: 'contacts' },
     ...(PLAYER_FEATURE_FLAGS.teammatesView
@@ -40,6 +42,7 @@ const COACH_MENU_ITEMS = [
     { href: '/coach/attendance' as const, label: tr('Prezență'), icon: 'fact-check' as const, match: 'coach/attendance' },
     { href: '/coach/teams' as const, label: tr('Echipe'), icon: 'groups' as const, match: 'coach/teams' },
     { href: '/coach/requests' as const, label: tr('Cereri'), icon: 'how-to-reg' as const, match: 'coach/requests' },
+    { href: '/coach/announcements' as const, label: tr('Anunțuri'), icon: 'campaign' as const, match: 'coach/announcements' },
     { href: '/coach/l12' as const, label: 'L12', icon: 'assignment' as const, match: 'coach/l12' },
     { href: '/documents' as const, label: tr('Documente'), icon: 'folder' as const, match: 'documents' },
     { href: '/contacts' as const, label: tr('Contacte'), icon: 'contacts' as const, match: 'contacts' },
@@ -89,11 +92,16 @@ function PlayerTabsLayoutContent() {
     // the ternary is `PlayerItem[] | CoachItem[]`, which nothing downstream
     // (filter, the nav components) can take as a single array.
     // A parent is looking at their child's team, not their own.
-    const menuItems: TabMenuItem[] = isCoach
+    const baseMenuItems: TabMenuItem[] = isCoach
         ? COACH_MENU_ITEMS
         : isParent
             ? PLAYER_MENU_ITEMS.map((item) => (item.match === 'team' ? { ...item, label: tr('Echipa copilului') } : item))
             : PLAYER_MENU_ITEMS;
+    // Unread announcements as a badge on „Anunțuri” (sidebar and „Mai mult”).
+    const unreadAnnouncements = useUnreadAnnouncements(pathname.includes('announcements'));
+    const menuItems: Array<TabMenuItem & { badge?: number }> = unreadAnnouncements
+        ? baseMenuItems.map((item) => (item.match.endsWith('announcements') ? { ...item, badge: unreadAnnouncements } : item))
+        : baseMenuItems;
     // Sentence-case labels (global.css). On <html>, not this div: sheets and
     // dialogs are portaled to <body>.
     useEffect(() => {

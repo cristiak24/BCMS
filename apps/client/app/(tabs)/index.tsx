@@ -45,6 +45,7 @@ import { plural, pluralWord } from '../../utils/plural';
 import { ATTENDANCE_MIN_SESSIONS, ATTENDANCE_PERIOD_LABEL } from '../../utils/attendanceRate';
 import { DenseList, DenseRow } from '../../components/ui/DenseList';
 
+import AnnouncementsHomeCard from '../../components/announcements/AnnouncementsHomeCard';
 import { tr, appLocale } from '../../i18n';
 type HubEvent = CalendarEvent & {
   source?: 'internal' | 'frb';
@@ -1143,6 +1144,9 @@ function PlayerHomeScreen() {
                 <Text className="text-[12px] font-semibold flex-1" style={{ color: 'var(--c-warning-fg)' }}>{attendanceWarning}</Text>
               </View>
             ) : null}
+
+            {/* Announcements (Val 5): only when something is pinned or unread. */}
+            <AnnouncementsHomeCard variant="member" role={session?.role} />
 
             {/* One list of what comes next and one way to the schedule. The
                 hero chips, a card carousel and two lists used to show the same

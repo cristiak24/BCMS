@@ -239,7 +239,7 @@ router.get('/', async (req: AuthenticatedRequest, res) => {
             : []).filter((read) => read.ackedAt != null).map((read) => read.id));
         const filtered = rows.filter((row) => {
             if (filter === 'mine') return row.authorUserId === caller.id;
-            if (filter === 'ack') return row.requiresAck && isSent(row, now) && row.authorUserId !== caller.id && !readIds.has(row.id);
+            if (filter === 'ack') return row.requiresAck && isSent(row, now) && !manages(row, caller) && !readIds.has(row.id);
             return true;
         }).sort(byPinThenDate(now));
         const page = filtered.slice(offset, offset + limit);
@@ -265,7 +265,8 @@ router.get('/summary', async (req: AuthenticatedRequest, res) => {
         const { rows, teamsOf } = await visibleAnnouncements(caller, caller.clubId, now);
         const sent = rows.filter((row) => isSent(row, now));
         const look = await lookups(caller.clubId, rows, caller.id);
-        const unread = sent.filter((row) => row.authorUserId !== caller.id && !look.reads.has(row.id));
+        // Authors and admins watch what they manage; it is never „unread” for them.
+        const unread = sent.filter((row) => !manages(row, caller) && !look.reads.has(row.id));
         const writer = mayWriteAnnouncements(caller.role);
         // The admin's card: the club's latest (scheduled ones too). Everyone
         // else: what is pinned or still unread.

@@ -13,10 +13,11 @@ import { normalizeRole } from './authSession';
  * theirs (the server answers 403).
  */
 const ROLE_PAGES: Record<string, string[]> = {
-  accountant: ['/admin/finance', '/admin/documents', '/admin/contacts'],
+  // Announcements (Val 5): accountants and staff read them (they don't write).
+  accountant: ['/admin/finance', '/admin/documents', '/admin/contacts', '/admin/announcements'],
   staff: [
     '/admin/schedule', '/admin/event', '/admin/attendance', '/admin/stats', '/admin/match',
-    '/admin/documents', '/admin/contacts',
+    '/admin/documents', '/admin/contacts', '/admin/announcements',
   ],
 };
 

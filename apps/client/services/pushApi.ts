@@ -1,7 +1,7 @@
 import { apiClient } from './apiClient';
 
 /** Web push (Val 3B) — server routes/push.ts. */
-export type PushKind = 'event_new' | 'event_changed' | 'rsvp_reminder' | 'rsvp_declined' | 'payment_overdue';
+export type PushKind = 'event_new' | 'event_changed' | 'rsvp_reminder' | 'rsvp_declined' | 'payment_overdue' | 'announcement';
 
 export interface PushDevice {
     id: number;
