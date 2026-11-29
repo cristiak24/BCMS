@@ -429,10 +429,11 @@ function ProfileActionsMenu({
               className="min-h-[48px] rounded-[16px] px-3 flex-row items-center active:bg-[var(--c-surface-2)]"
               accessibilityRole="button"
             >
-              <View className="w-9 h-9 rounded-[14px] bg-[#EAF2FF] items-center justify-center mr-3">
+              <View className="w-9 h-9 rounded-[14px] items-center justify-center mr-3" style={{ backgroundColor: 'var(--c-surface-tint)' }}>
                 <MaterialIcons name="person-outline" size={20} color="var(--c-brand-fg)" />
               </View>
-              <Text className="text-[#0E2041] text-[14px] font-black flex-1">{tr('View Profile')}</Text>
+              {/* Romanian source keys (tr() shows the key itself in Romanian): audit 2026-11-29 P2-9. */}
+              <Text className="text-[14px] font-black flex-1" style={{ color: 'var(--c-ink)' }}>{tr('Profilul meu')}</Text>
               <MaterialIcons name="chevron-right" size={20} color="var(--c-faint)" />
             </Pressable>
 
@@ -442,15 +443,15 @@ function ProfileActionsMenu({
               className={`min-h-[48px] rounded-[16px] px-3 flex-row items-center mt-1 active:bg-[var(--c-danger-bg)] ${loggingOut ? 'opacity-70' : ''}`}
               accessibilityRole="button"
             >
-              <View className="w-9 h-9 rounded-[14px] bg-[#FFE4E6] items-center justify-center mr-3">
+              <View className="w-9 h-9 rounded-[14px] items-center justify-center mr-3" style={{ backgroundColor: 'var(--c-danger-bg)' }}>
                 {loggingOut ? (
                   <ActivityIndicator size="small" color="var(--c-danger)" />
                 ) : (
                   <MaterialIcons name="logout" size={20} color="var(--c-danger)" />
                 )}
               </View>
-              <Text className="text-[#BE123C] text-[14px] font-black flex-1">
-                {loggingOut ? tr('Logging out...') : tr('Log out')}
+              <Text className="text-[14px] font-black flex-1" style={{ color: 'var(--c-danger-fg)' }}>
+                {loggingOut ? tr('Se deconectează…') : tr('Deconectare')}
               </Text>
             </Pressable>
           </View>

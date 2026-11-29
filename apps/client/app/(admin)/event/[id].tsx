@@ -303,7 +303,9 @@ export default function EventDetailScreen() {
   const now = Date.now();
   const isUpcoming = start.getTime() > now;
   const cancelled = String(event.status ?? '').toLowerCase() === 'cancelled';
-  // „Răspunsuri” (Val 3): after „Când” on phones, at the top of the right column on desktop.
+  // „Răspunsuri” (Val 3): after „Când” on phones; on desktop at the end of the
+  // right column, so a long list doesn't push Echipă and Acțiuni (with „Lista
+  // de prezență”) below it (audit 2026-11-29 P2-2).
   const responsesCard = eventTakesResponses(event) ? <RsvpStaffSummary eventId={event.id} variant="card" /> : null;
   const scoreMatch = (event.description ?? '').match(SCORE_RE);
   const sides = event.type === 'match' ? event.title.split(/\s+vs\s+/i) : [];
@@ -456,7 +458,6 @@ export default function EventDetailScreen() {
             </View>
 
             <View className="gap-4 min-w-0">
-              {isMobile ? null : responsesCard}
               {event.type === 'match' && event.teamId && !cancelled ? (
                 <L12MatchLink eventId={event.id} onOpen={(path) => router.push(path as any)} />
               ) : null}
@@ -522,6 +523,7 @@ export default function EventDetailScreen() {
                   ) : null}
                 </View>
               </Card>
+              {isMobile ? null : responsesCard}
             </View>
           </View>
         </View>

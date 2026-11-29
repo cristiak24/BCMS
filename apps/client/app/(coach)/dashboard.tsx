@@ -28,6 +28,9 @@ import {
   isUpcoming,
 } from '../../components/coach/coachUtils';
 import { plural } from '../../utils/plural';
+import { eventTakesResponses } from '../../utils/rsvp';
+import { parseApiDate } from '../../utils/dates';
+import { NextSessionResponses } from '../../components/rsvp/RsvpStaffSummary';
 
 import { tr } from '../../i18n';
 /**
@@ -196,6 +199,8 @@ export default function CoachDashboardScreen() {
     [scopedEvents],
   );
   const nextEvents = upcomingEvents.slice(0, SESSION_LIMIT);
+  // The answers to the next session that takes them, above the list (audit 2026-11-29 P2-4).
+  const nextAnswered = upcomingEvents.find((event) => eventTakesResponses(event)) ?? null;
   const thisWeekEvents = upcomingEvents.filter((event) => getEventTimestamp(event) - Date.now() <= WEEK_MS);
   const thisWeekMatches = thisWeekEvents.filter((event) => event.type === 'match').length;
 
@@ -282,6 +287,17 @@ export default function CoachDashboardScreen() {
                     trailing={<Button icon="calendar-today" label={tr('Tot programul')} onPress={goToSchedule} className="self-start" />}
                   />
 
+                  {nextAnswered ? (
+                    <NextSessionResponses
+                      event={nextAnswered}
+                      className="mb-2.5"
+                      title={tr('Răspunsuri · {0}, {1}', {
+                        '0': nextAnswered.title,
+                        '1': parseApiDate(nextAnswered.startTime).toLocaleString('ro-RO', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                      })}
+                      onPress={() => router.push(`/coach/attendance?event=${nextAnswered.id}` as any)}
+                    />
+                  ) : null}
                   {nextEvents.length ? (
                     <DenseList label={tr('Sesiuni următoare')}>
                       {nextEvents.map((event) => <SessionRow key={event.id} inList event={event} />)}

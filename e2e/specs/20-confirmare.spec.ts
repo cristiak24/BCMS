@@ -44,7 +44,11 @@ test('a player says „Nu vin” with a reason; the coach sees it, without any m
   const coachPage = await page.context().browser()!.newPage();
   await signIn(coachPage, 'coach');
   await coachPage.goto(`/coach/attendance?event=${training.id}`);
-  await expect(coachPage.getByText(/Răspunsuri: Vin \d+ · Nu vin 1 · Poate \d+ · Fără răspuns \d+/)).toBeVisible();
+  // The counts are filters over the list (audit 2026-11-29 P2-3): „Nu vin 1” shows Luca alone.
+  const answers = coachPage.getByRole('group', { name: 'Filtru răspunsuri' });
+  await expect(answers.getByRole('button', { name: 'Nu vin' })).toContainText('1');
+  await answers.getByRole('button', { name: 'Nu vin' }).click();
+  await expect(coachPage.getByRole('radiogroup', { name: /^Prezență / })).toHaveCount(1);
   await expect(coachPage.getByRole('button', { name: 'A răspuns: Nu vine. Motiv: Am școală până la 19:00' })).toBeVisible();
   await expect(coachPage.getByRole('radiogroup', { name: 'Prezență Luca Marin' }).getByRole('radio', { checked: true })).toHaveCount(0);
   await expectNoHorizontalScroll(coachPage);

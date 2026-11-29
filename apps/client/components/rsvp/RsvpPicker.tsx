@@ -11,6 +11,9 @@ import { announce } from '../ui/LiveRegion';
 import Button from '../ui/Button';
 import PushNudge from '../pwa/PushNudge';
 
+/** The counter shows once the reason gets close to the limit. */
+const REASON_COUNTER_FROM = 160;
+
 function formatDeadline(startTime: string) {
   const date = parseApiDate(startTime);
   const day = date.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
@@ -51,6 +54,7 @@ export default function RsvpPicker({ event, childFirstName, selfName }: {
   // After an answer here: the one invitation to turn on push (Val 3B).
   const [answeredHere, setAnsweredHere] = useState(false);
   const groupRef = useRef<HTMLElement | null>(null);
+  const reasonHintId = `rsvp-reason-hint-${event.id}`;
 
   // A new event in the same sheet, or the stored reason changed elsewhere.
   useEffect(() => { setReasonDraft(answer?.reason ?? ''); setError(null); }, [event.id, answer?.reason]);
@@ -163,20 +167,27 @@ export default function RsvpPicker({ event, childFirstName, selfName }: {
       {answer?.status === 'not_going' ? (
         <View className="gap-1.5 mt-1">
           <Text className="text-[12.5px] font-semibold" style={{ color: 'var(--c-ink-soft)' }}>{tr('Motiv (opțional)')}</Text>
+          {/* Several lines that grow with the text: a 200-character reason has
+              to be readable before it is saved (audit 2026-11-29 P2-1). */}
           <TextInput
             value={reasonDraft}
             onChangeText={(value: string) => setReasonDraft(value.slice(0, REASON_MAX_LENGTH))}
             accessibilityLabel={tr('Motiv (opțional)')}
+            {...({ 'aria-describedby': reasonHintId } as any)}
             placeholder={childFirstName ? tr('ex. Are școală până la 19:00') : tr('ex. Am școală până la 19:00')}
             placeholderTextColor="var(--c-faint)"
             maxLength={REASON_MAX_LENGTH}
-            onSubmitEditing={() => { if (reasonDirty) void save('not_going', reasonDraft, 'reason'); }}
-            className="h-11 rounded-[11px] border px-3 text-[14px] font-medium"
-            style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)' } as any}
+            multiline
+            className="w-full min-h-[44px] max-h-[168px] rounded-[11px] border px-3 py-2.5 text-[14px] font-medium outline-none"
+            style={{
+              borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)',
+              resize: 'none', fieldSizing: 'content', lineHeight: '20px',
+            } as any}
           />
           <View className="flex-row items-center justify-between gap-2 flex-wrap">
-            <Text className="text-[12px] font-medium flex-1 min-w-[180px]" style={{ color: 'var(--c-faint)' }}>
+            <Text nativeID={reasonHintId} className="text-[12px] font-medium flex-1 min-w-[180px]" style={{ color: 'var(--c-faint)' }}>
               {tr('Îl văd doar antrenorul și administratorul clubului.')}
+              {reasonDraft.length >= REASON_COUNTER_FROM ? ` ${tr('{0}/{1} caractere', { '0': reasonDraft.length, '1': REASON_MAX_LENGTH })}` : ''}
             </Text>
             {reasonDirty ? (
               <Button size="sm" label={tr('Salvează motivul')} loading={saving === 'reason'} onPress={() => void save('not_going', reasonDraft, 'reason')} />

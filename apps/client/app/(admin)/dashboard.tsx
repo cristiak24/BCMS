@@ -22,6 +22,7 @@ import { basketballApi, type Match } from '../../services/basketballApi';
 import { teamsApi, type Team as SavedTeam } from '../../services/teamsApi';
 import PrivacyRequestsBanner from '../../components/privacy/PrivacyRequestsBanner';
 import ClubSetupCard from '../../components/dashboard/ClubSetupCard';
+import { NextSessionResponses } from '../../components/rsvp/RsvpStaffSummary';
 import { ATTENDANCE_PERIOD_LABEL } from '../../utils/attendanceRate';
 import { plural } from '../../utils/plural';
 
@@ -359,6 +360,8 @@ function NextEventPanel({ event, failed, onPress }: { event: CalendarEvent | nul
           <Text className="t-meta flex-1 min-w-0" style={{ color: 'var(--c-faint)' }} numberOfLines={1}>{event.location}</Text>
         </View>
       ) : null}
+      {/* Who comes, before opening the event (audit 2026-11-29 P2-4). */}
+      <NextSessionResponses event={event} />
     </Pressable>
   );
 }
@@ -438,6 +441,7 @@ export default function Dashboard() {
   const [results, setResults, , resultsFallback] = useCachedState<RecentResult[] | null>('admin-home.results', null);
 
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [setupActive, setSetupActive] = useState(false);
 
   const go = useCallback((href: string) => router.push(href as any), [router]);
 
@@ -697,7 +701,8 @@ export default function Dashboard() {
                       ) : null}
                     </View>
                     <View className="flex-row flex-wrap gap-2 mt-3">
-                      <Button variant="primary" icon="calendar-month" label="Program" onPress={() => go('/admin/schedule')} />
+                      {/* While „Pornește clubul” is on screen its next step is the one primary action (audit 2026-11-29 P2-5). */}
+                      <Button variant={setupActive ? 'secondary' : 'primary'} icon="calendar-month" label="Program" onPress={() => go('/admin/schedule')} />
                       <Button icon="groups" label="Lot" onPress={() => go('/admin/roster')} className="hidden sm:flex" />
                     </View>
                   </View>
@@ -711,6 +716,7 @@ export default function Dashboard() {
                   teamCount={summary.teamCount}
                   playerCount={summary.activePlayerCount}
                   onNavigate={go}
+                  onActiveChange={setSetupActive}
                 />
               ) : null}
 

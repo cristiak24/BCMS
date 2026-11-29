@@ -57,3 +57,16 @@ test('the coach of another team does not see it', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Meci U14 vs\. CSS Test/ })).toBeVisible();
   await expect(page.getByRole('button', { name: new RegExp(`^${TITLE}`) })).toHaveCount(0);
 });
+
+test('a coach opens „Eveniment nou” in Program, for their own team only', async ({ page }) => {
+  // Audit 2026-11-29 P2-10: the server already let a coach create events for
+  // the teams they coach; Program had only „Editează”.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, 'coach');
+  await page.goto('/schedule');
+  await page.getByRole('button', { name: 'Eveniment nou' }).click();
+  const team = page.getByRole('combobox', { name: 'Echipă' });
+  await expect(team).toBeVisible();
+  const options = await team.locator('option').allTextContents();
+  expect(options.filter((name) => name !== 'Alege echipa')).toEqual(['U12 Masculin']);
+});

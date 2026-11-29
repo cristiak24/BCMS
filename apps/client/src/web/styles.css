@@ -71,6 +71,19 @@ input:-webkit-autofill:focus {
   overflow: hidden;
 }
 
+/* One line: an ellipsis where the text stops fitting. With line-clamp a long
+   word that doesn't fit after the first ones wraps whole onto the hidden line,
+   so „Matei Constantinescu-Brâncoveanu” read „Matei …” (audit 2026-11-29 P1-1). */
+:where(.rn-text.rn-clamp-1) {
+  display: block;
+  text-overflow: ellipsis;
+}
+/* Needs to beat `.rn-text { white-space: pre-wrap }` above; display stays at
+   zero specificity so `hidden` / `md:hidden` still win. */
+.rn-text.rn-clamp-1 {
+  white-space: nowrap;
+}
+
 .rn-pressable {
   appearance: none;
   background: transparent;

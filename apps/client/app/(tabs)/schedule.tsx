@@ -18,6 +18,7 @@ import { responseLabel } from '../../utils/rsvp';
 import { Skeleton } from '../../components/ui/Skeleton';
 import PageContainer from '../../components/ui/PageContainer';
 import PageHero, { GlassStat, StatStrip } from '../../components/admin/PageHero';
+import Button from '../../components/ui/Button';
 import { DenseList, DenseRow } from '../../components/ui/DenseList';
 import { EmptyState } from '../../components/ui/ScreenState';
 import { findNextUpcomingEvent } from '../../utils/scheduleLanding';
@@ -264,6 +265,14 @@ export default function ScheduleScreen() {
 
   const isMobile = width < 1024;
   const isCoach = normalizeRole(session?.role) === 'coach';
+  // „Eveniment nou” for a coach (audit 2026-11-29 P2-10): only the teams they
+  // coach — the server's rule for creating (coachManagesTeam), stricter than
+  // reading, where a team without a coach is open to every coach.
+  const [creatingEvent, setCreatingEvent] = useState(false);
+  const ownTeams = useMemo(
+    () => (isCoach ? clubTeams.filter((team) => session?.id != null && String(team.coachId ?? '') === String(session.id)) : []),
+    [isCoach, clubTeams, session?.id],
+  );
 
   // Global header search box drives the schedule search, same as admin.
   useEffect(() => {
@@ -497,6 +506,9 @@ export default function ScheduleScreen() {
             title={isCoach ? tr('Programul echipelor') : normalizeRole(session?.role) === 'parent' ? tr('Programul copilului') : tr('Programul meu')}
             subtitle={isMobile ? undefined : tr('Antrenamente, meciuri și cantonamente, într-un singur loc.')}
             className={isMobile ? 'mb-3' : undefined}
+            actions={ownTeams.length ? (
+              <Button variant="primary" icon="add" label={tr('Eveniment nou')} onPress={() => setCreatingEvent(true)} />
+            ) : undefined}
           >
             {isMobile ? null : (
               <StatStrip className="grid-cols-3">
@@ -617,6 +629,17 @@ export default function ScheduleScreen() {
         // the same rule the server applies to the edit.
         onEdit={isCoach ? (event) => { setSelectedEvent(null); setEditingEvent(event); } : undefined}
       />
+      {isCoach && ownTeams.length ? (
+        <AddEventModal
+          visible={creatingEvent}
+          onClose={() => setCreatingEvent(false)}
+          onCreated={() => { setCreatingEvent(false); loadData(true); }}
+          teams={ownTeams}
+          initialTeamId={ownTeams.length === 1 ? ownTeams[0].id : null}
+          canEditFee={false}
+          isMobile={isMobile}
+        />
+      ) : null}
       {isCoach ? (
         <AddEventModal
           visible={editingEvent !== null}

@@ -30,9 +30,9 @@ import { DenseList, DenseRow } from '../../../components/ui/DenseList';
 import { isNotFound } from '../../../services/apiClient';
 import { useLeaveGuard } from '../../../hooks/useLeaveGuard';
 import RsvpIndicator from '../../../components/rsvp/RsvpIndicator';
-import { RemindButton, useEventResponses } from '../../../components/rsvp/RsvpStaffSummary';
+import { RemindButton, ResponseFilterChips, matchesResponseFilter, useEventResponses, type ResponseFilter } from '../../../components/rsvp/RsvpStaffSummary';
 import type { StaffResponseRow } from '../../../services/eventResponsesApi';
-import { countsLine, eventTakesResponses } from '../../../utils/rsvp';
+import { eventTakesResponses } from '../../../utils/rsvp';
 import LeaveGuardDialog from '../../../components/ui/LeaveGuardDialog';
 import { isRetryableSaveError, readPendingMarks, useAttendanceOutbox } from '../../../hooks/useAttendanceOutbox';
 
@@ -100,6 +100,7 @@ export default function AttendanceScreen() {
   const [team, setTeam] = useState<Team | null>(null);
   const [roster, setRoster] = useState<RosterEntry[]>([]);
   const [filter, setFilter] = useState<StatusFilter>('all');
+  const [responseFilter, setResponseFilter] = useState<ResponseFilter>('any');
   const [openNotes, setOpenNotes] = useState<Set<number>>(new Set());
   const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
@@ -332,10 +333,11 @@ export default function AttendanceScreen() {
     const query = searchValue.trim().toLowerCase();
     return roster.filter((row) => {
       if (filter === 'unmarked' ? row.status : filter !== 'all' && row.status !== filter) return false;
+      if (responseFilter !== 'any' && !matchesResponseFilter(responseFilter, responseByPlayer.get(row.id)?.status)) return false;
       if (!query) return true;
       return `${row.firstName} ${row.lastName}`.toLowerCase().includes(query) || String(row.number ?? '').includes(query);
     });
-  }, [roster, filter, searchValue]);
+  }, [roster, filter, responseFilter, responseByPlayer, searchValue]);
 
   const goBack = () => router.back(SCHEDULE_PATH);
 
@@ -516,6 +518,16 @@ export default function AttendanceScreen() {
               )
             ) : null}
 
+            {/* Above the empty state too: a filter that matches nobody can be changed here. */}
+            {roster.length > 0 && responses?.enabled ? (
+              <View className="flex-row items-center justify-between gap-2.5 flex-wrap">
+                <View className="flex-1 min-w-0 basis-[260px]">
+                  <ResponseFilterChips summary={responses} value={responseFilter} onChange={setResponseFilter} />
+                </View>
+                <RemindButton summary={responses} onSent={reloadResponses} size="sm" />
+              </View>
+            ) : null}
+
             {roster.length === 0 ? (
               <View className="rounded-[16px] border" style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)' } as any}>
                 <EmptyState
@@ -537,6 +549,7 @@ export default function AttendanceScreen() {
                 actionLabel="Arată toți"
                 onAction={() => {
                   setFilter('all');
+                  setResponseFilter('any');
                   setSearchValue('');
                 }}
               />
@@ -544,14 +557,6 @@ export default function AttendanceScreen() {
               <>
               {/* A heading for the list the page is about (it exposed only its h1). */}
               <Text className="sr-only" accessibilityRole="header">Prezența jucătorilor</Text>
-              {responses?.enabled ? (
-                <View className="flex-row items-center justify-between gap-2.5 flex-wrap mb-2.5">
-                  <Text className="text-[12.5px] font-medium flex-1 min-w-[200px]" style={{ color: 'var(--c-muted)' }}>
-                    {`Răspunsuri: ${countsLine(responses.counts)}`}
-                  </Text>
-                  <RemindButton summary={responses} onSent={reloadResponses} size="sm" />
-                </View>
-              ) : null}
               <DenseList label="Prezența jucătorilor">
                 {visibleRows.map((row) => (
                   <AttendanceRow

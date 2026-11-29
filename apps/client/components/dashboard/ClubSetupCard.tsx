@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Text, View } from '@/src/web/reactNative';
+import { Pressable, Text, View } from '@/src/web/reactNative';
 import { MaterialIcons } from '@/src/web/expoVectorIcons';
 import Button from '../ui/Button';
 import { clubAdminApi } from '../../services/clubAdminApi';
-import { manageAccessApi } from '../../services/manageAccessApi';
 import { financeApi } from '../../services/financeApi';
 import { eventsApi } from '../../services/eventsApi';
 
 /**
  * „Pornește clubul”: the five things a new club needs before the home page means
- * anything. Each step ticks itself from the club's data; the card goes away for
- * good once all five are done. Clubs that already had teams and players when the
- * card first loaded never see it (a club that chose a 0 RON fee isn't "unfinished").
+ * anything. Each step ticks itself from the club's data, on every device the
+ * same way; the card goes away once all five are done, or for good when the
+ * admin hides it („Ascunde lista”: a club without a fee, or one that started
+ * before the card existed). Audit 2026-11-29 P2-5: no per-device „started”
+ * flag any more, and a step ticks only when it is really done (an account, a
+ * player), not when a code merely exists.
  */
 
 type StepKey = 'team' | 'coach' | 'players' | 'fee' | 'training';
@@ -45,39 +47,45 @@ export default function ClubSetupCard({
   teamCount,
   playerCount,
   onNavigate,
+  onActiveChange,
 }: {
   /** Club id (or name) — the done/started flags are per club. */
   clubKey: string;
   teamCount: number;
   playerCount: number;
   onNavigate: (href: string) => void;
+  /** Whether the checklist is on screen (the home page then demotes its own primary button). */
+  onActiveChange?: (active: boolean) => void;
 }) {
+  // „done” caches a finished checklist (saves the four requests); „hidden” is the admin's choice.
   const doneKey = `bcms.setup.done.${clubKey}`;
-  const startedKey = `bcms.setup.started.${clubKey}`;
+  const hiddenKey = `bcms.setup.hidden.${clubKey}`;
   const [done, setDone] = useState<Partial<Record<StepKey, boolean>> | null>(null);
-  const [hidden, setHidden] = useState(() => read(doneKey) === '1');
+  const [hidden, setHidden] = useState(() => read(doneKey) === '1' || read(hiddenKey) === '1');
+  const active = !hidden;
+  const shown = active && done != null && !Object.values(done).every(Boolean);
 
-  // Only a club that is new when the card first looks gets the checklist.
-  const active = !hidden && (read(startedKey) === '1' || teamCount === 0 || playerCount === 0);
+  useEffect(() => {
+    onActiveChange?.(shown);
+    return () => onActiveChange?.(false);
+  }, [shown, onActiveChange]);
 
   useEffect(() => {
     if (!active) return;
-    write(startedKey, '1');
     let cancelled = false;
     const now = new Date();
     const from = new Date(now.getFullYear() - 1, now.getMonth(), 1).toISOString();
     const to = new Date(now.getFullYear() + 1, now.getMonth(), 1).toISOString();
     Promise.allSettled([
       clubAdminApi.listAccounts(),
-      manageAccessApi.listInviteCodes(),
       financeApi.getSettings(),
       eventsApi.getEvents({ start: from, end: to }),
-    ]).then(([accounts, codes, settings, events]) => {
+    ]).then(([accounts, settings, events]) => {
       if (cancelled) return;
-      const liveCodes = codes.status === 'fulfilled' ? codes.value.filter((c) => !c.revokedAt) : [];
-      const coach = (accounts.status === 'fulfilled' && accounts.value.users.some((u) => u.role === 'coach' && u.status !== 'inactive' && u.status !== 'deactivated'))
-        || liveCodes.some((c) => c.role === 'coach');
-      const players = playerCount > 0 || liveCodes.some((c) => c.role === 'player' || c.role === 'parent');
+      // A coach who has an account in the club (an unused code isn't a coach yet).
+      const coach = accounts.status === 'fulfilled'
+        && accounts.value.users.some((u) => u.role === 'coach' && (u.status ?? 'active') === 'active');
+      const players = playerCount > 0;
       const fee = settings.status === 'fulfilled' && Number(settings.value.monthlyPlayerFee) > 0;
       const training = events.status === 'fulfilled' && events.value.some((e) => e.status !== 'cancelled' && e.type === 'training');
       const next = { team: teamCount > 0, coach, players, fee, training };
@@ -88,9 +96,9 @@ export default function ClubSetupCard({
       }
     });
     return () => { cancelled = true; };
-  }, [active, teamCount, playerCount, doneKey, startedKey]);
+  }, [active, teamCount, playerCount, doneKey]);
 
-  if (!active || !done) return null;
+  if (!shown || !done) return null;
   const count = STEPS.filter((s) => done[s.key]).length;
   const nextStep = STEPS.find((s) => !done[s.key]);
 
@@ -102,6 +110,14 @@ export default function ClubSetupCard({
           <Text accessibilityRole="header" aria-level={2} className="f-display text-[15px] font-bold" style={{ color: 'var(--c-ink)', letterSpacing: '-0.015em' } as any}>Pornește clubul</Text>
           <Text className="t-meta" style={{ color: 'var(--c-muted)' }}>{count} din 5 pași · lista dispare când sunt gata toți</Text>
         </View>
+        <Pressable
+          onPress={() => { write(hiddenKey, '1'); setHidden(true); }}
+          accessibilityRole="button"
+          accessibilityLabel="Ascunde lista Pornește clubul"
+          className="ui-press hit-44 shrink-0 rounded-[8px] px-2 py-1"
+        >
+          <Text className="text-[12.5px] font-semibold" style={{ color: 'var(--c-muted)' }}>Ascunde lista</Text>
+        </Pressable>
       </View>
       <View className="h-1" style={{ backgroundColor: 'var(--c-surface-3)' }}>
         <View className="ui-bar h-full" style={{ width: `${(count / 5) * 100}%`, backgroundColor: 'var(--c-success-fg)' }} />

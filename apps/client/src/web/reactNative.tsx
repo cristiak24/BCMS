@@ -414,7 +414,7 @@ export const Text = React.forwardRef<HTMLElement, AnyProps>(function Text(props,
       data-testid={native.testID}
       ref={ref}
       style={{ ...flattened, ...lineClamp }}
-      className={cx('rn-text', clamped && 'rn-clamp', className)}
+      className={cx('rn-text', clamped && 'rn-clamp', native.numberOfLines === 1 && 'rn-clamp-1', className)}
     >
       {children}
     </span>

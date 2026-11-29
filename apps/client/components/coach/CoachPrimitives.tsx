@@ -267,7 +267,14 @@ export function CoachPlayerRow({
       </View>
 
       <View className="flex-1 min-w-0">
-        <Text className="f-display text-[14px] font-bold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>
+        {/* Up to three lines: long compound surnames are common and the row is
+            how the coach tells players apart (audit 2026-11-29 P1-1). */}
+        <Text
+          className="f-display text-[14px] font-bold"
+          style={{ color: 'var(--c-ink)', overflowWrap: 'anywhere' } as any}
+          numberOfLines={3}
+          {...({ title: `${firstName ?? ''} ${lastName ?? ''}`.trim() } as any)}
+        >
           {firstName} {lastName}
         </Text>
         {metaExtra ? (

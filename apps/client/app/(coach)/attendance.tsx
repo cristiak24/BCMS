@@ -27,10 +27,10 @@ import { coachCanChangeEvent } from '../../utils/coachEventScope';
 import { tr } from '../../i18n';
 import { useLocalSearchParams } from '@/src/web/expoRouter';
 import RsvpIndicator from '../../components/rsvp/RsvpIndicator';
-import { RemindButton, useEventResponses } from '../../components/rsvp/RsvpStaffSummary';
+import { RemindButton, ResponseFilterChips, matchesResponseFilter, useEventResponses, type ResponseFilter } from '../../components/rsvp/RsvpStaffSummary';
 import PushNudge from '../../components/pwa/PushNudge';
 import type { StaffResponseRow } from '../../services/eventResponsesApi';
-import { countsLine, eventTakesResponses } from '../../utils/rsvp';
+import { eventTakesResponses } from '../../utils/rsvp';
 /**
  * "Prezență" — pick a session on the left, mark the squad on the right.
  *
@@ -281,6 +281,13 @@ export default function CoachAttendanceScreen() {
   const responseByPlayer = useMemo(
     () => new Map((responses?.enabled ? responses.players : []).map((row) => [row.playerId, row])),
     [responses],
+  );
+  // „Nu vin 11” etc. over the list (audit 2026-11-29 P2-3); back to everyone on another session.
+  const [responseFilter, setResponseFilter] = useState<ResponseFilter>('any');
+  useEffect(() => { setResponseFilter('any'); }, [selectedEvent?.id]);
+  const shownPlayers = useMemo(
+    () => (responseFilter === 'any' ? players : players.filter((player) => matchesResponseFilter(responseFilter, responseByPlayer.get(player.playerId)?.status))),
+    [players, responseFilter, responseByPlayer],
   );
   const { reset: resetSaveStatus } = saveStatus;
 
@@ -537,17 +544,20 @@ export default function CoachAttendanceScreen() {
                 )}
                 {responses?.enabled ? (
                   <View className="flex-row items-center justify-between gap-2.5 flex-wrap">
-                    <Text className="text-[12.5px] font-medium flex-1 min-w-[200px]" style={{ color: 'var(--c-muted)' }}>
-                      {tr('Răspunsuri: {0}', { '0': countsLine(responses.counts) })}
-                    </Text>
+                    <View className="flex-1 min-w-0 basis-[260px]">
+                      <ResponseFilterChips summary={responses} value={responseFilter} onChange={setResponseFilter} />
+                    </View>
                     <RemindButton summary={responses} onSent={reloadResponses} size="sm" />
                   </View>
                 ) : null}
                 {responses?.enabled && responses.counts.notGoing > 0 ? (
                   <PushNudge kind="rsvp_declined" message={tr('Afli pe telefon când cineva anunță că nu vine, chiar cu aplicația închisă.')} />
                 ) : null}
+                {shownPlayers.length === 0 ? (
+                  <Text className="text-[13px] font-medium px-1 py-2" style={{ color: 'var(--c-muted)' }}>{tr('Niciun jucător cu acest răspuns.')}</Text>
+                ) : null}
                 <DenseList label={tr('Jucători')}>
-                  {players.map((player) => (
+                  {shownPlayers.map((player) => (
                     <AttendanceRow
                       key={player.playerId}
                       player={player}
