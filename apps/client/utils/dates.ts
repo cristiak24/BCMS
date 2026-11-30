@@ -104,7 +104,10 @@ export function formatDateTime(value: string | number | Date | null | undefined)
 export function formatDayLong(value: string | number | Date | null | undefined): string {
   if (value == null || value === '') return '';
   const date = parseApiDate(value);
-  return isValidDate(date) ? date.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+  if (!isValidDate(date)) return '';
+  // The year only when it is not this one: „luni, 30 noiembrie”, „joi, 7 ianuarie 2027”.
+  const year = date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {};
+  return date.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long', ...year });
 }
 
 export function formatDayShort(value: string | number | Date | null | undefined): string {

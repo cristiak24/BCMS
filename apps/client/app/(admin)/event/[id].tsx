@@ -1,4 +1,4 @@
-import { parseApiDate } from '@/utils/dates';
+import { formatDayLong, parseApiDate, upperFirst } from '@/utils/dates';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from '@/src/web/reactNative';
 import { MaterialIcons } from '@/src/web/expoVectorIcons';
@@ -311,7 +311,7 @@ export default function EventDetailScreen() {
   const sides = event.type === 'match' ? event.title.split(/\s+vs\s+/i) : [];
   const description = cleanDescription(event.description);
   const fromFrb = /FRB/i.test(event.description ?? '');
-  const dateLabel = start.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateLabel = upperFirst(formatDayLong(start));
   const timeLabel = `${start.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })} – ${parseApiDate(event.endTime).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })}`;
   const duration = formatDuration(event.startTime, event.endTime);
   const noteDirty = noteDraft.trim() !== (event.coachNote ?? '').trim();
@@ -407,7 +407,7 @@ export default function EventDetailScreen() {
             <View className="gap-4 min-w-0 lg:sticky lg:top-4 lg:self-start">
               <Card title="Când">
                 <View className="gap-3.5">
-                  <InfoRow icon="calendar-today" label="Data" value={dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)} />
+                  <InfoRow icon="calendar-today" label="Data" value={dateLabel} />
                   <InfoRow icon="schedule" label="Ora" value={timeLabel} sub={duration ? `Durată: ${duration}` : undefined} />
                 </View>
               </Card>

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { calendarDayToIso, localDateTimeToIso, parseApiDate, toCalendarDay } from './dates';
+import { calendarDayToIso, formatDayLong, localDateTimeToIso, parseApiDate, toCalendarDay, upperFirst } from './dates';
 
 /** Runs `fn` as a browser in `zone` would; Node re-reads TZ on assignment. */
 function inZone(zone: string, fn: () => void) {
@@ -80,4 +80,13 @@ test('calendarDayToIso: round-trips through toCalendarDay without drifting', () 
   }
   assert.equal(calendarDayToIso('2026-02-30'), null);
   assert.equal(calendarDayToIso(''), null);
+});
+
+test('the long day format adds the year only when it is not this one', () => {
+  const thisYear = new Date().getFullYear();
+  const now = new Date(Date.UTC(thisYear, 5, 15, 12));
+  const later = new Date(Date.UTC(thisYear + 1, 0, 7, 12));
+  assert.ok(!formatDayLong(now).includes(String(thisYear)));
+  assert.ok(formatDayLong(later).endsWith(String(thisYear + 1)));
+  assert.equal(upperFirst('luni, 30 noiembrie'), 'Luni, 30 noiembrie');
 });

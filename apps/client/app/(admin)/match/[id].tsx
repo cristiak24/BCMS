@@ -10,6 +10,7 @@ import { Skeleton } from '../../../components/ui/Skeleton';
 import { ErrorState } from '../../../components/ui/ScreenState';
 import { isNotFound } from '../../../services/apiClient';
 import { loadFailureMessage } from '../../../utils/errorMessages';
+import { formatDayLong, upperFirst } from '../../../utils/dates';
 
 /**
  * "Fișă meci" — pulled live from FRB's own game-detail widget (the one their
@@ -29,8 +30,7 @@ function formatDateLabel(dateStr: string) {
   const [day, month, year] = parts.map(Number);
   const date = new Date(year, month - 1, day);
   if (Number.isNaN(date.getTime())) return dateStr;
-  const label = date.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  return label.charAt(0).toUpperCase() + label.slice(1);
+  return upperFirst(formatDayLong(date));
 }
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
