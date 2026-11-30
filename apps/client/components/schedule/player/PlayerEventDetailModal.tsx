@@ -1,4 +1,4 @@
-import { parseApiDate } from '@/utils/dates';
+import { formatDayLong, parseApiDate, upperFirst } from '@/utils/dates';
 import { useEffect, useState, type ReactNode } from 'react';
 import { View, Text, Modal, Pressable, ActivityIndicator } from '@/src/web/reactNative';
 import ModalBackdrop from '../../ui/ModalBackdrop';
@@ -13,7 +13,6 @@ import {
   buildICSCalendar,
   formatTimeRange,
   isCancelledEvent,
-  RO_LOCALE,
   triggerFileDownload,
 } from '../scheduleShared';
 
@@ -187,7 +186,7 @@ export function PlayerEventDetailModal({
                     onPress={onClose}
                     accessibilityRole="button"
                     accessibilityLabel={tr('Închide')}
-                    className="ui-press w-9 h-9 rounded-full items-center justify-center"
+                    className="ui-press w-11 h-11 rounded-full items-center justify-center"
                     style={{ backgroundColor: 'var(--c-surface-2)' }}
                   >
                     <MaterialIcons name="close" size={18} color="var(--c-ink-soft)" />
@@ -211,8 +210,8 @@ export function PlayerEventDetailModal({
 
               <View className="px-5 py-4 gap-3.5 shrink min-h-0" style={{ overflowY: 'auto' } as any}>
                 <DetailRow icon="schedule">
-                  <Text className="text-[14px] font-semibold capitalize" style={{ color: 'var(--c-ink)' }}>
-                    {parseApiDate(event.startTime).toLocaleDateString(RO_LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}
+                  <Text className="text-[14px] font-semibold" style={{ color: 'var(--c-ink)' }}>
+                    {upperFirst(formatDayLong(event.startTime))}
                   </Text>
                   <Text className="t-meta mt-0.5" style={{ color: 'var(--c-muted)' }}>{formatTimeRange(event.startTime, event.endTime)}</Text>
                 </DetailRow>

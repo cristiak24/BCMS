@@ -1479,6 +1479,12 @@ const en: Record<string, string> = {
   "Schimbările de program, anunțurile, cererile de confirmare și plățile restante apar pe ecran, chiar cu aplicația închisă.": "Schedule changes, announcements, confirmation requests and overdue payments show on screen, even with the app closed.",
   "Anunț: {0}": "Announcement: {0}",
   "1 nou": "1 new",
+  "nicio notificare primită încă": "no notification received yet",
+  "folosit ultima dată {0}": "last used {0}",
+  "Am eliminat „{0}”.": "Removed “{0}”.",
+  "Pe Mac, în Safari: Safari → Setări → Site-uri web → Notificări → alege „Permite” la bcms.ro.": "On a Mac, in Safari: Safari → Settings → Websites → Notifications → choose “Allow” for bcms.ro.",
+  "Ce schimbi aici se salvează imediat.": "Changes here are saved right away.",
+  "răspuns: {0}": "answer: {0}",
 };
 
 export default en;

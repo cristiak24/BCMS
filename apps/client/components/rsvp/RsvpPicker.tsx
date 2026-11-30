@@ -6,7 +6,7 @@ import type { ResponseStatus } from '../../services/eventResponsesApi';
 import { saveMyResponse, useMyResponses } from '../../hooks/useMyResponses';
 import { REASON_MAX_LENGTH, RESPONSE_META, RESPONSE_ORDER, responseLabel, responseQuestion, responsesOpen } from '../../utils/rsvp';
 import { appLocale, tr } from '../../i18n';
-import { parseApiDate } from '../../utils/dates';
+import { formatDayLong, parseApiDate } from '../../utils/dates';
 import { announce } from '../ui/LiveRegion';
 import Button from '../ui/Button';
 import PushNudge from '../pwa/PushNudge';
@@ -16,7 +16,7 @@ const REASON_COUNTER_FROM = 160;
 
 function formatDeadline(startTime: string) {
   const date = parseApiDate(startTime);
-  const day = date.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
+  const day = formatDayLong(date);
   const time = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
   return tr('{0}, la {1}', { '0': day, '1': time });
 }

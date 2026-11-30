@@ -401,8 +401,10 @@ export default function EventDetailScreen() {
             </View>
           ) : null}
 
+          {/* The short column (Când / Unde / actions) stays in view beside a long
+              list on desktop (audit P3-15). */}
           <View className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <View className="gap-4 min-w-0">
+            <View className="gap-4 min-w-0 lg:sticky lg:top-4 lg:self-start">
               <Card title="Când">
                 <View className="gap-3.5">
                   <InfoRow icon="calendar-today" label="Data" value={dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)} />

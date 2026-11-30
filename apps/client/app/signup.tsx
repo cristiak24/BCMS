@@ -314,7 +314,7 @@ export default function Signup() {
                                     <Ticket size={18} className="shrink-0 text-[var(--c-muted)]" />
                                     <input
                                         className={`ml-2.5 ${authInputClass}`}
-                                        placeholder="Ex: 4KQ7-2M (echipă), K7M4-QX2P sau linkul"
+                                        placeholder="Ex: K4Q-72M (echipă), K7M4-QX2P sau linkul"
                                         value={codeInput}
                                         onChange={(e) => setCodeInput(e.target.value)}
                                         autoCapitalize="none"

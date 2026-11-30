@@ -55,7 +55,14 @@ export function RsvpDot({ status, open, ring = 'var(--c-brand-fg)' }: {
   const style = status
     ? { backgroundColor: RESPONSE_META[status].solid, boxShadow: '0 0 0 1px var(--c-surface)' }
     : { backgroundColor: 'transparent', boxShadow: `inset 0 0 0 1.5px ${ring}` };
-  return <View className="w-1.5 h-1.5 rounded-full shrink-0" style={style as any} />;
+  // The state is also said in words to screen readers, inside the pill's label
+  // (audit P3-10: shape and colour alone at 8 px).
+  const spoken = status ? tr('răspuns: {0}', { '0': responseLabel(status, 'third') }) : tr('așteaptă răspuns');
+  return (
+    <View className="w-2 h-2 rounded-full shrink-0" style={style as any}>
+      <Text style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as any}>{`, ${spoken}`}</Text>
+    </View>
+  );
 }
 
 /** The answer dot for one schedule pill, players and parents only. */

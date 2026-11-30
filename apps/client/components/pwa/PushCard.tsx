@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Switch, Text, View } from '@/src/web/reactNative';
 import { MaterialIcons } from '@/src/web/expoVectorIcons';
 import Button from '../ui/Button';
+import { ToastHost, useToasts } from '../ui/Toast';
 import { FormNotice, ProfileCard } from '../profile/ProfileParts';
 import { InstallInstructionsSheet } from './InstallApp';
 import { disablePush, enablePush, usePushState, type PushState } from '../../src/pwa/push';
@@ -45,6 +46,10 @@ function blockedSteps() {
             ? tr('Pe Android: ține apăsat pe iconița BCMS → Informații aplicație → Notificări → Permite.')
             : tr('Pe Android: atinge lacătul de lângă adresă → Permisiuni → Notificări → Permite.');
     }
+    // Safari on a Mac has no site icon by the address: the switch is in its settings.
+    if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|Firefox|OPR/.test(ua)) {
+        return tr('Pe Mac, în Safari: Safari → Setări → Site-uri web → Notificări → alege „Permite” la bcms.ro.');
+    }
     return tr('Pe calculator: apasă iconița de lângă adresă → Notificări → Permite.');
 }
 
@@ -53,6 +58,17 @@ function sinceLabel(value: string | null) {
     if (!isValidDate(date)) return null;
     return tr('din {0}', { '0': new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short' }).format(date) });
 }
+
+/** „folosit ultima dată 29 nov., 18:05”: tells two identical phones apart. */
+function lastUsedLabel(value: string | null | undefined) {
+    if (!value) return tr('nicio notificare primită încă');
+    const date = parseApiDate(value);
+    if (!isValidDate(date)) return null;
+    return tr('folosit ultima dată {0}', { '0': new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date) });
+}
+
+/** How long „Anulează” stays on the toast before a removed device is really removed. */
+const REMOVE_UNDO_MS = 5000;
 
 function StatusPill({ tone, label }: { tone: 'success' | 'warning'; label: string }) {
     return (
@@ -113,17 +129,53 @@ function ActiveBody({ state, setState }: { state: PushState; setState: (updater:
         }
     };
 
-    const remove = async (id: number) => {
-        setError(null);
-        const before = state.devices;
-        setState((s) => ({ ...s, devices: s.devices.filter((device) => device.id !== id) }));
+    // „Elimină” hides the row at once and removes it on the server after 5 s,
+    // unless „Anulează” on the toast puts it back (audit P3-5).
+    const { toasts, showToast, dismissToast } = useToasts();
+    const pending = useRef(new Map<number, { timer: ReturnType<typeof setTimeout>; toastId: number }>());
+
+    const commitRemove = async (device: PushState['devices'][number]) => {
+        pending.current.delete(device.id);
         try {
-            await pushApi.removeDevice(id);
+            await pushApi.removeDevice(device.id);
         } catch {
-            setState((s) => ({ ...s, devices: before }));
+            setState((s) => (s.devices.some((d) => d.id === device.id) ? s : { ...s, devices: [...s.devices, device] }));
             setError(tr('Dispozitivul nu a putut fi eliminat.'));
         }
     };
+
+    const undoRemove = (device: PushState['devices'][number]) => {
+        const entry = pending.current.get(device.id);
+        if (!entry) return;
+        clearTimeout(entry.timer);
+        dismissToast(entry.toastId);
+        pending.current.delete(device.id);
+        setState((s) => (s.devices.some((d) => d.id === device.id) ? s : { ...s, devices: [...s.devices, device] }));
+    };
+
+    const remove = (id: number) => {
+        const device = state.devices.find((d) => d.id === id);
+        if (!device) return;
+        setError(null);
+        setState((s) => ({ ...s, devices: s.devices.filter((d) => d.id !== id) }));
+        const timer = setTimeout(() => void commitRemove(device), REMOVE_UNDO_MS);
+        const toastId = showToast({
+            variant: 'info',
+            message: tr('Am eliminat „{0}”.', { '0': device.label || tr('Dispozitiv') }),
+            duration: REMOVE_UNDO_MS,
+            action: { label: tr('Anulează'), onPress: () => undoRemove(device) },
+        });
+        pending.current.set(id, { timer, toastId });
+    };
+
+    // Leaving the page doesn't cancel a removal: it is sent right away.
+    useEffect(() => () => {
+        for (const [id, entry] of pending.current) {
+            clearTimeout(entry.timer);
+            void pushApi.removeDevice(id).catch(() => undefined);
+        }
+        pending.current.clear();
+    }, []);
 
     const stop = async () => {
         setStopping(true);
@@ -163,7 +215,7 @@ function ActiveBody({ state, setState }: { state: PushState; setState: (updater:
                         {state.devices.map((device, index) => {
                             const current = device.endpoint === state.currentEndpoint;
                             const since = sinceLabel(device.createdAt);
-                            const meta = [current ? tr('Acesta') : null, since].filter(Boolean).join(' · ');
+                            const meta = [current ? tr('Acesta') : null, since, lastUsedLabel(device.lastUsedAt)].filter(Boolean).join(' · ');
                             return (
                                 <View
                                     key={device.id}
@@ -177,7 +229,7 @@ function ActiveBody({ state, setState }: { state: PushState; setState: (updater:
                                     </View>
                                     {!current ? (
                                         <Pressable
-                                            onPress={() => void remove(device.id)}
+                                            onPress={() => remove(device.id)}
                                             accessibilityRole="button"
                                             accessibilityLabel={tr('Elimină {0}', { '0': device.label || tr('Dispozitiv') })}
                                             className="ui-press hit-44 px-2 py-1 rounded-[8px]"
@@ -192,6 +244,10 @@ function ActiveBody({ state, setState }: { state: PushState; setState: (updater:
                 </>
             ) : null}
 
+            {/* The page's „Salvează” bar sits right under this card: say this one
+                needs none (audit P3-7). */}
+            <Text className="t-meta" style={{ color: 'var(--c-muted)' }}>{tr('Ce schimbi aici se salvează imediat.')}</Text>
+            <ToastHost toasts={toasts} onDismiss={dismissToast} />
             {notice ? <FormNotice tone="success" message={notice} /> : null}
             {error ? <FormNotice tone="danger" message={error} /> : null}
 

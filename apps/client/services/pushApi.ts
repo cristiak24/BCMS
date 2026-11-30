@@ -8,6 +8,8 @@ export interface PushDevice {
     label: string | null;
     endpoint: string;
     createdAt: string | null;
+    /** The last notification it received (null: none yet). */
+    lastUsedAt?: string | null;
 }
 
 export interface PushMe {

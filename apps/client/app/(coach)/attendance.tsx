@@ -158,13 +158,16 @@ function AttendanceRow({
         <AttendanceNoteToggle open={noteOpen} hasNote={Boolean(player.note.trim())} playerName={`${player.firstName} ${player.lastName}`} onPress={() => setNoteOpen((v) => !v)} />
       </View>
 
-      <AttendanceMarkButtons
-        value={player.status}
-        playerName={`${player.firstName} ${player.lastName}`}
-        busy={busy}
-        disabled={locked}
-        onMark={onMark}
-      />
+      {/* Locked (before the day, or another coach's team): no greyed-out
+          buttons that look broken; the lock notice above says why (audit P3-14). */}
+      {locked ? null : (
+        <AttendanceMarkButtons
+          value={player.status}
+          playerName={`${player.firstName} ${player.lastName}`}
+          busy={busy}
+          onMark={onMark}
+        />
+      )}
 
       {noteOpen ? (
         <View className="w-full md:basis-full gap-2">
@@ -457,7 +460,7 @@ export default function CoachAttendanceScreen() {
         <View className="flex-col xl:flex-row gap-4">
           {/* Picker first on mobile — a coach chooses the session before they
               can mark anyone, so it must not sit below a full roster. */}
-          <View className="w-full xl:w-[360px] shrink-0">
+          <View className="w-full xl:w-[360px] shrink-0 xl:sticky xl:top-4 xl:self-start">
             <GlassCard className="gap-3">
               <View>
                 <Text className="f-display text-[16px] font-bold" style={{ color: 'var(--c-ink)' }}>{tr('Sesiuni')}</Text>

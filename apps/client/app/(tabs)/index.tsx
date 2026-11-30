@@ -546,18 +546,22 @@ function HeroAttendance({
   attendanceRate: number | null;
 }) {
   const tone = getAttendanceTone(attendanceRate, playerAttendance?.total ?? 0);
+  // Below the session threshold the ring shows „—”, not a 100% that „Prea puține
+  // sesiuni” beside it contradicts.
+  const tooFew = (playerAttendance?.total ?? 0) < ATTENDANCE_MIN_SESSIONS;
+  const shownRate = tooFew ? null : attendanceRate;
 
   return (
     <View className="flex-row items-center gap-3.5 rounded-[14px] border px-4 py-3 lg:w-[340px]" style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' } as any}>
       <ProgressRing
-        value={attendanceRate}
+        value={shownRate}
         size={60}
         stroke={7}
         color={tone.color}
-        label={attendanceRate == null ? tr('Rată prezență indisponibilă') : tr('Rată prezență {attendanceRate}%', { attendanceRate })}
+        label={shownRate == null ? tr('Rată prezență indisponibilă') : tr('Rată prezență {attendanceRate}%', { attendanceRate: shownRate })}
       >
         <Text className="f-display t-num text-[15px] font-extrabold" style={{ color: 'var(--c-ink-strong)' }}>
-          {attendanceRate == null ? '--' : `${attendanceRate}%`}
+          {shownRate == null ? '—' : `${shownRate}%`}
         </Text>
       </ProgressRing>
       <View className="min-w-0 flex-1">

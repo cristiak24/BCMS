@@ -97,9 +97,16 @@ test('active on this device: per-type switches save at once; other devices can b
     await expect(page.getByRole('switch', { name: 'Plăți restante' })).toHaveAttribute('aria-checked', 'false');
     await expect.poll(async () => (await (await parent.get('push/me')).json()).preferences.payment_overdue).toBe(false);
 
+    // „Elimină” hides the row and offers „Anulează” for 5 s (audit P3-5).
     await page.getByRole('button', { name: 'Elimină Mac · Safari' }).click();
-    await expect(page.getByText('Mac · Safari')).toHaveCount(0);
-    await expect.poll(async () => (await (await parent.get('push/me')).json()).devices.length).toBe(1);
+    await expect(page.getByRole('button', { name: 'Elimină Mac · Safari' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Anulează' }).click();
+    await expect(page.getByRole('button', { name: 'Elimină Mac · Safari' })).toBeVisible();
+    expect((await (await parent.get('push/me')).json()).devices.length).toBe(2);
+
+    await page.getByRole('button', { name: 'Elimină Mac · Safari' }).click();
+    await expect(page.getByRole('button', { name: 'Elimină Mac · Safari' })).toHaveCount(0);
+    await expect.poll(async () => (await (await parent.get('push/me')).json()).devices.length, { timeout: 15_000 }).toBe(1);
     await expectNoHorizontalScroll(page);
   } finally {
     await parent.put('push/preferences', { data: { payment_overdue: true } });
@@ -108,12 +115,13 @@ test('active on this device: per-type switches save at once; other devices can b
   }
 });
 
-test('a role that receives no push sees no card', async ({ page }) => {
+test('the accountant can get announcements only (Val 5)', async ({ page }) => {
   await stubPush(page);
   await signIn(page, 'accountant');
   await page.goto('/profile');
   await expect(page.getByText('Notificări', { exact: true })).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
+  await expect(card(page)).toBeVisible();
+  await expect(page.getByText('Anunțurile clubului apar pe ecran, chiar cu aplicația închisă.')).toBeVisible();
 });
 
 test('a tapped push opens the event for the right child and marks the notification read', async ({ page }) => {

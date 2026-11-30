@@ -821,11 +821,27 @@ export function Modal({
     }, 30);
     const trap = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
-      const list = items();
+      // A roving tab stop (radiogroup) marks the options it skips with
+      // tabindex -1: they are reached by arrows, not Tab (audit P3-17).
+      const list = items().filter((el) => el.getAttribute('tabindex') !== '-1');
       if (!list.length) return;
       event.preventDefault();
-      const index = list.indexOf(document.activeElement as HTMLElement);
-      const next = event.shiftKey ? (index <= 0 ? list.length - 1 : index - 1) : (index === list.length - 1 ? 0 : index + 1);
+      const active = document.activeElement as HTMLElement | null;
+      let next: number;
+      const index = active ? list.indexOf(active) : -1;
+      if (index >= 0) {
+        next = event.shiftKey ? (index === 0 ? list.length - 1 : index - 1) : (index === list.length - 1 ? 0 : index + 1);
+      } else if (active && node.contains(active)) {
+        // Focus is on a skipped option: go on from where it sits in the page.
+        const after = list.findIndex((el) => Boolean(active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+        if (event.shiftKey) {
+          next = after === -1 ? list.length - 1 : (after === 0 ? list.length - 1 : after - 1);
+        } else {
+          next = after === -1 ? 0 : after;
+        }
+      } else {
+        next = event.shiftKey ? list.length - 1 : 0;
+      }
       list[next].focus();
     };
     node.addEventListener('keydown', trap);

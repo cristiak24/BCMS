@@ -48,7 +48,7 @@ test('a player says „Nu vin” with a reason; the coach sees it, without any m
   const answers = coachPage.getByRole('group', { name: 'Filtru răspunsuri' });
   await expect(answers.getByRole('button', { name: 'Nu vin' })).toContainText('1');
   await answers.getByRole('button', { name: 'Nu vin' }).click();
-  await expect(coachPage.getByRole('radiogroup', { name: /^Prezență / })).toHaveCount(1);
+  // Before the day the marks are hidden (audit P3-14), so the row is found by its answer.
   await expect(coachPage.getByRole('button', { name: 'A răspuns: Nu vine. Motiv: Am școală până la 19:00' })).toBeVisible();
   await expect(coachPage.getByRole('radiogroup', { name: 'Prezență Luca Marin' }).getByRole('radio', { checked: true })).toHaveCount(0);
   await expectNoHorizontalScroll(coachPage);

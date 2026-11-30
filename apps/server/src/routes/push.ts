@@ -68,14 +68,16 @@ router.get('/me', async (req: AuthenticatedRequest, res) => {
     if (!user) return;
     try {
         const kinds = pushKindsForRole(user.role);
-        const devices = await db.select({ id: pushSubscriptions.id, label: pushSubscriptions.deviceLabel, endpoint: pushSubscriptions.endpoint, createdAt: pushSubscriptions.createdAt })
+        const devices = await db.select({ id: pushSubscriptions.id, label: pushSubscriptions.deviceLabel, endpoint: pushSubscriptions.endpoint, createdAt: pushSubscriptions.createdAt, lastSuccessAt: pushSubscriptions.lastSuccessAt })
             .from(pushSubscriptions).where(eq(pushSubscriptions.userId, user.id)).orderBy(asc(pushSubscriptions.createdAt));
         res.json({
             enabled: pushEnabled(),
             kinds,
             preferences: await preferencesOf(user.id, user.role),
             // The endpoint lets the client tell which row is this browser.
-            devices: devices.map((row) => ({ id: row.id, label: row.label, endpoint: row.endpoint, createdAt: toIso(row.createdAt) })),
+            // lastUsedAt: the last notification it received, so two identical
+            // phones can be told apart (audit P3-5).
+            devices: devices.map((row) => ({ id: row.id, label: row.label, endpoint: row.endpoint, createdAt: toIso(row.createdAt), lastUsedAt: row.lastSuccessAt ? toIso(row.lastSuccessAt) : null })),
         });
     } catch (error) {
         console.error('[push] me failed:', error);

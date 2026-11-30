@@ -325,8 +325,9 @@ function NextEventPanel({ event, failed, onPress }: { event: CalendarEvent | nul
   // Opaque, one tone step off the card: it used to be glass over the hero artwork.
   const panel = { backgroundColor: 'var(--c-surface-2)', borderColor: 'var(--c-border-soft)' } as any;
   if (!event) {
+    // Nothing to show: plain text, not a framed box (audit P3-16).
     return (
-      <View className="rounded-[14px] border px-4 py-3.5 md:w-[300px]" style={panel}>
+      <View className="py-1 md:w-[300px]">
         <Text className="t-label" style={{ color: 'var(--c-muted)' }}>Următorul eveniment</Text>
         <Text className="text-[14px] font-medium mt-2" style={{ color: 'var(--c-ink-soft)' }}>
           {failed ? 'Programul nu s-a încărcat.' : event === undefined ? 'Se încarcă…' : 'Nimic programat în 7 zile.'}
@@ -818,6 +819,7 @@ export default function Dashboard() {
                         {selectedDay ? (
                           <EmptyState
                             compact
+                            bare
                             icon="event-available"
                             title="Nimic programat"
                             message={`Nu sunt antrenamente sau meciuri ${dayPhrase(new Date(selectedDay))}.`}
@@ -825,7 +827,7 @@ export default function Dashboard() {
                             onAction={() => setSelectedDay(null)}
                           />
                         ) : (
-                          <EmptyState compact icon="event-available" title="Nimic programat" message="Nu sunt antrenamente sau meciuri în următoarele 7 zile." />
+                          <EmptyState compact bare icon="event-available" title="Nimic programat" message="Nu sunt antrenamente sau meciuri în următoarele 7 zile." />
                         )}
                       </View>
                     ) : (

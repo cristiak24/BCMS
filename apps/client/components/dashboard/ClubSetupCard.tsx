@@ -22,7 +22,7 @@ type Step = { key: StepKey; title: string; detail: string; action: string; href:
 
 const STEPS: Step[] = [
   { key: 'team', title: 'Creează prima echipă', detail: 'Manual sau importată din FRB.', action: 'Creează echipa', href: '/admin/my-club-admin' },
-  { key: 'coach', title: 'Invită un antrenor', detail: 'Primește un link sau un cod pentru echipa lui.', action: 'Invită', href: '/admin/manage-access?invita=1' },
+  { key: 'coach', title: 'Invită un antrenor', detail: 'Primește un link sau un cod. Echipa i-o alegi apoi din Clubul meu.', action: 'Invită', href: '/admin/manage-access?invita=1' },
   { key: 'players', title: 'Adaugă jucători', detail: 'Îi adaugi tu sau le trimiți codul echipei.', action: 'Adaugă jucători', href: '/admin/roster' },
   { key: 'fee', title: 'Stabilește cotizația', detail: 'Suma lunară și ziua scadenței.', action: 'Deschide setările', href: '/admin/finance?tab=setari' },
   { key: 'training', title: 'Programează primul antrenament', detail: 'Apare în calendarul echipei și al părinților.', action: 'Deschide Program', href: '/admin/schedule' },
@@ -73,13 +73,15 @@ export default function ClubSetupCard({
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
+    // A training from the last 30 days or the next 90 is enough to tick the
+    // step; a two-year window downloaded every event on each home visit.
     const now = new Date();
-    const from = new Date(now.getFullYear() - 1, now.getMonth(), 1).toISOString();
-    const to = new Date(now.getFullYear() + 1, now.getMonth(), 1).toISOString();
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30).toISOString();
+    const to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 90).toISOString();
     Promise.allSettled([
       clubAdminApi.listAccounts(),
       financeApi.getSettings(),
-      eventsApi.getEvents({ start: from, end: to }),
+      eventsApi.getEvents({ start: from, end: to, type: 'training' }),
     ]).then(([accounts, settings, events]) => {
       if (cancelled) return;
       // A coach who has an account in the club (an unused code isn't a coach yet).
@@ -139,7 +141,7 @@ export default function ClubSetupCard({
               >
                 {ok ? <MaterialIcons name="check" size={15} color="var(--c-success-fg)" /> : <Text className="t-num text-[11px] font-bold" style={{ color: 'var(--c-muted)' }}>{index + 1}</Text>}
               </View>
-              <View className="flex-1 min-w-[180px]">
+              <View className="flex-1 min-w-[180px] max-[479px]:basis-full">
                 <Text className="text-[14px] font-semibold" style={{ color: ok ? 'var(--c-muted)' : 'var(--c-ink)', textDecorationLine: ok ? 'line-through' : 'none' } as any}>
                   {step.title}
                   {ok ? <Text style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } as any}> (făcut)</Text> : null}
@@ -147,7 +149,11 @@ export default function ClubSetupCard({
                 {!ok ? <Text className="t-meta" style={{ color: 'var(--c-muted)' }}>{step.detail}</Text> : null}
               </View>
               {!ok ? (
-                <Button size="sm" variant={isNext ? 'primary' : 'secondary'} label={step.action} onPress={() => onNavigate(step.href)} />
+                // Under 480 px the button always sits under the text (aligned with it),
+                // so the steps don't alternate between beside and below.
+                <View className="max-[479px]:ml-9">
+                  <Button size="sm" variant={isNext ? 'primary' : 'secondary'} label={step.action} onPress={() => onNavigate(step.href)} />
+                </View>
               ) : null}
             </View>
           );

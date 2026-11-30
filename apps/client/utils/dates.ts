@@ -83,8 +83,11 @@ export function calendarDayToIso(day: string): string | null {
  * thing):
  *   formatDate      „23 oct. 2026”    a date in a list, a card, a record
  *   formatDateTime  „23 oct., 14:05”  a moment this season (expiry, last change)
- * Day headings („vineri, 23 octombrie”) and the calendar's own labels stay
- * with their screens. Invalid input gives ''.
+ *   formatDayLong   „luni, 30 noiembrie” a day said in words (deadlines, event sheets)
+ *   formatDayShort  „lun., 30 nov.”      a day in a dense row
+ * Months stay lower case; a heading capitalises only its first letter
+ * (upperFirst). The calendar's own grid labels stay with their screens.
+ * Invalid input gives ''.
  */
 export function formatDate(value: string | number | Date | null | undefined): string {
   if (value == null || value === '') return '';
@@ -96,4 +99,21 @@ export function formatDateTime(value: string | number | Date | null | undefined)
   if (value == null || value === '') return '';
   const date = parseApiDate(value);
   return isValidDate(date) ? date.toLocaleString(appLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+}
+
+export function formatDayLong(value: string | number | Date | null | undefined): string {
+  if (value == null || value === '') return '';
+  const date = parseApiDate(value);
+  return isValidDate(date) ? date.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+}
+
+export function formatDayShort(value: string | number | Date | null | undefined): string {
+  if (value == null || value === '') return '';
+  const date = parseApiDate(value);
+  return isValidDate(date) ? date.toLocaleDateString(appLocale(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+}
+
+/** „luni, 30 noiembrie” → „Luni, 30 noiembrie”: only the first letter, never the month. */
+export function upperFirst(text: string): string {
+  return text ? text.charAt(0).toLocaleUpperCase(appLocale()) + text.slice(1) : text;
 }

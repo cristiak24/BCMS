@@ -50,7 +50,9 @@ export default function RsvpIndicator({ row }: { row: StaffResponseRow | null | 
   );
 
   if (!row.reason) {
-    return <View accessible accessibilityLabel={a11y} className="shrink-0">{chip}</View>;
+    // role="img": a bare div's aria-label is ignored, and readers said only the
+    // chip's word („Vine”) without „A răspuns” (audit P3-18).
+    return <View accessible accessibilityRole="image" accessibilityLabel={a11y} className="shrink-0">{chip}</View>;
   }
 
   const left = rect ? Math.max(8, Math.min(rect.left, window.innerWidth - POPOVER_WIDTH - 8)) : 0;

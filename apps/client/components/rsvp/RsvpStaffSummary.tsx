@@ -4,7 +4,7 @@ import { MaterialIcons } from '@/src/web/expoVectorIcons';
 import { eventResponsesApi, type EventResponsesSummary, type StaffResponseRow } from '../../services/eventResponsesApi';
 import { RESPONSE_META, eventTakesResponses, goingWord, groupStaffRows } from '../../utils/rsvp';
 import { appLocale, tr } from '../../i18n';
-import { parseApiDate } from '../../utils/dates';
+import { formatDayLong, parseApiDate } from '../../utils/dates';
 import { plural } from '../../utils/plural';
 import Button from '../ui/Button';
 import FilterChips from '../ui/FilterChips';
@@ -17,7 +17,7 @@ function formatWhen(value: string | null, withDay = true) {
   const date = parseApiDate(value);
   const time = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
   if (!withDay) return time;
-  const day = date.toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'short' });
+  const day = formatDayLong(date);
   return tr('{0}, la {1}', { '0': day, '1': time });
 }
 
@@ -85,11 +85,13 @@ export function useEventResponses(eventId: number | null | undefined, enabled = 
 }
 
 /** „Amintește-le (N)” with its confirmation. */
-export function RemindButton({ summary, onSent, size = 'md', className }: {
+export function RemindButton({ summary, onSent, size = 'md', className, noticeOwnRow = false }: {
   summary: EventResponsesSummary;
   onSent: () => void;
   size?: 'sm' | 'md';
   className?: string;
+  /** The message after sending takes a row of its own (beside a title it was squeezed at 375 px). */
+  noticeOwnRow?: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
@@ -128,7 +130,7 @@ export function RemindButton({ summary, onSent, size = 'md', className }: {
   return (
     <>
       {notice ? (
-        <View className={`flex-row items-start gap-1.5 min-h-8 ${className ?? ''}`}>
+        <View className={`flex-row items-start gap-1.5 min-h-8 ${noticeOwnRow ? 'basis-full w-full' : ''} ${className ?? ''}`}>
           <MaterialIcons name={notice.sent ? 'check' : 'info-outline'} size={14} color={notice.sent ? 'var(--c-success-fg)' : 'var(--c-muted)'} style={{ marginTop: 2 } as any} />
           <Text className="text-[12.5px] font-semibold flex-1 min-w-0" style={{ color: 'var(--c-ink-soft)' }}>{notice.text}</Text>
         </View>
@@ -225,7 +227,7 @@ function ResponseList({ summary }: { summary: EventResponsesSummary }) {
                 onPress={() => setExpanded((value) => ({ ...value, [group.key]: !value[group.key] }))}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: Boolean(open) }}
-                className="ui-press hit-44 px-3 py-3 border-t text-left"
+                className="ui-press hit-44 min-h-[44px] px-3 py-3 border-t text-left justify-center"
                 style={{ borderColor: 'var(--c-border-soft)' } as any}
               >
                 <Text className="text-[12.5px] font-semibold" style={{ color: 'var(--c-brand-fg)' }}>
@@ -280,7 +282,7 @@ export default function RsvpStaffSummary({ eventId, variant, onOpenList }: {
       >
         <View className="flex-row flex-wrap items-start justify-between gap-x-3 gap-y-1.5 mb-1">
           <Text accessibilityRole="header" className="f-display text-[15px] font-bold" style={{ color: 'var(--c-ink)' }}>Răspunsuri</Text>
-          <RemindButton summary={summary} onSent={reload} size="sm" />
+          <RemindButton summary={summary} onSent={reload} size="sm" noticeOwnRow />
         </View>
         <Text className="t-meta mb-3" style={{ color: 'var(--c-muted)' }}>{[deadline, reminded].filter(Boolean).join(' · ')}</Text>
         {body}

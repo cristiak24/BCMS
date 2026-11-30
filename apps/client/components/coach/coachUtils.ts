@@ -1,4 +1,4 @@
-import { parseApiDate } from '@/utils/dates';
+import { formatDayShort, parseApiDate } from '@/utils/dates';
 import type { CalendarEvent } from '../../services/eventsApi';
 import type { AuthUser } from '../../utils/authSession';
 import { filterCoachEvents } from '../../utils/coachEventScope';
@@ -40,11 +40,8 @@ export function formatCoachDate(value: string) {
     return value;
   }
 
-  return new Intl.DateTimeFormat(appLocale(), {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-  }).format(date);
+  // The app's one short day format („lun., 30 nov.”).
+  return formatDayShort(date);
 }
 
 export function formatCoachTime(value: string) {

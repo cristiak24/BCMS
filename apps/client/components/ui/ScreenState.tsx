@@ -31,6 +31,8 @@ type EmptyStateProps = {
    * states in a column read as a broken page rather than an empty one.
    */
   compact?: boolean;
+  /** With compact: no frame of its own, for an empty state already inside a card. */
+  bare?: boolean;
 };
 
 /**
@@ -122,12 +124,12 @@ export function ErrorState({
  * markup with different spacing, icon sizes and tone; this keeps them identical
  * and gives every empty list a way forward instead of a blank panel.
  */
-export function EmptyState({ icon = 'inbox', title, message, actionLabel, onAction, compact = false }: EmptyStateProps) {
+export function EmptyState({ icon = 'inbox', title, message, actionLabel, onAction, compact = false, bare = false }: EmptyStateProps) {
   if (compact) {
     return (
       <View
-        className="flex-row items-center gap-3 rounded-[14px] border px-4 py-4"
-        style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)' }}
+        className={bare ? 'flex-row items-center gap-3 py-2' : 'flex-row items-center gap-3 rounded-[14px] border px-4 py-4'}
+        style={bare ? undefined : { backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)' }}
       >
         <View
           className="h-9 w-9 rounded-[10px] items-center justify-center shrink-0"

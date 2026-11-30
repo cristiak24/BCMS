@@ -362,7 +362,7 @@ export function AttendanceTab({ events, teams, initialTeamId }: AttendanceTabPro
   };
 
   const exportWeeklyReport = () => {
-    const header = ['Jucător', ...currentWeekDayKeys, 'Prezent', 'Absent', 'Medical', 'Parțial', 'Neluată'];
+    const header = ['Jucător', ...currentWeekDayKeys, 'Prezent', 'Absent', 'Motivat', 'Parțial', 'Neluată'];
     const rows = players.map((player) => {
       let present = 0;
       let absent = 0;
@@ -499,7 +499,7 @@ export function AttendanceTab({ events, teams, initialTeamId }: AttendanceTabPro
     {
       label: 'Absențe',
       value: String(summary.totalAbsent),
-      hint: summary.totalMedical ? `${summary.totalMedical} medical` : 'în perioadă',
+      hint: summary.totalMedical ? `${summary.totalMedical} ${pluralWord(summary.totalMedical, 'motivată', 'motivate')}` : 'în perioadă',
       tone: summary.totalAbsent > 0 ? 'var(--c-danger-fg)' : 'var(--c-ink)',
       progress: null,
     },
@@ -554,7 +554,7 @@ export function AttendanceTab({ events, teams, initialTeamId }: AttendanceTabPro
       {([
         { status: 'present', label: 'Prezent', count: summary.totalPresent },
         { status: 'absent', label: 'Absent', count: summary.totalAbsent },
-        { status: 'medical', label: 'Medical', count: summary.totalMedical },
+        { status: 'medical', label: 'Motivat', count: summary.totalMedical },
         { status: 'pending', label: 'Neluată', count: summary.totalPending },
       ] as const).map(({ status, label, count }) => (
         <View key={label} className="flex-row items-center gap-1.5">
@@ -809,7 +809,7 @@ const WEEKDAY_SHORT = ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'];
 const STATUS_STYLE: Record<AggregateAttendance['status'], { bg: string; fg: string; dot: string; label: string }> = {
   present: { bg: 'var(--c-success-bg)', fg: 'var(--c-success-fg)', dot: 'var(--c-success-fg)', label: 'prezent' },
   absent: { bg: 'var(--c-danger-bg)', fg: 'var(--c-danger-fg)', dot: 'var(--c-danger-fg)', label: 'absent' },
-  medical: { bg: 'var(--c-warning-bg)', fg: 'var(--c-warning-fg)', dot: 'var(--c-warning-fg)', label: 'medical' },
+  medical: { bg: 'var(--c-warning-bg)', fg: 'var(--c-warning-fg)', dot: 'var(--c-warning-fg)', label: 'motivat' },
   partial: { bg: 'var(--c-warning-bg)', fg: 'var(--c-warning-fg)', dot: 'var(--c-warning-fg)', label: 'parțial' },
   pending: { bg: 'var(--c-surface-3)', fg: 'var(--c-faint)', dot: 'var(--c-faint)', label: 'prezență neluată' },
   'no-session': { bg: 'transparent', fg: 'var(--c-border-strong)', dot: 'var(--c-border)', label: 'fără sesiune' },
