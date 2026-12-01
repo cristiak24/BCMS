@@ -13,6 +13,7 @@ import type { AppNotification } from '../services/notificationsApi';
 import { tr } from '../i18n';
 import { announcementsPath } from '../utils/announcements';
 import { TRANSPORT_NOTICES, transportPath } from '../utils/logistics';
+import { getActiveChildId, setActiveChildId } from '../services/apiClient';
 type AppHeaderProps = {
   title: string;
   subtitle?: string;
@@ -102,6 +103,15 @@ export default function AppHeader({
     if ((notification.type === 'announcement' || notification.type === 'announcement_reminder') && notification.announcementId != null) {
       // Val 5: straight to the announcement (it is read with its notice).
       router.push(`${announcementsPath(session?.role)}?a=${notification.announcementId}` as any);
+    } else if (notification.type === 'evaluation_published') {
+      // Fișa de evoluție: a parent lands on the child it is about (a reload,
+      // as the child switcher does, so every screen reads the same child).
+      if (session?.role === 'parent' && notification.playerId != null && notification.playerId !== getActiveChildId()) {
+        setActiveChildId(notification.playerId);
+        window.location.assign('/evolution');
+      } else {
+        router.push('/evolution');
+      }
     } else if (notification.type === 'payment_reminder' || notification.type === 'payment_recorded') {
       router.push('/payments');
     } else if (notification.type === 'access_request') {

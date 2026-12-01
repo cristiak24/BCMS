@@ -22,6 +22,8 @@ import {
     eventTaskSignups,
     eventTasks,
     eventTransport,
+    playerEvaluations,
+    playerGoals,
 } from '../db/schema';
 import { authenticate } from '../middleware/auth';
 import { rateLimit } from '../middleware/rateLimit';
@@ -96,7 +98,7 @@ router.get('/export', exportLimiter, async (req, res) => {
             : await resolveSelfPlayer({ id: caller.id, role: caller.role, email: caller.email }).then((row) => (row ? [row] : []));
         const playerIds = linkedPlayers.map((player) => player.id);
 
-        const [teamRows, attendanceRows, paymentRows, notificationRows, acceptanceRows, requestRows, accessRows, responseRows, pushDeviceRows, pushPreferenceRows, announcementReadRows, authoredRows, rideRows, transportRows, taskRows] = await Promise.all([
+        const [teamRows, attendanceRows, paymentRows, notificationRows, acceptanceRows, requestRows, accessRows, responseRows, pushDeviceRows, pushPreferenceRows, announcementReadRows, authoredRows, rideRows, transportRows, taskRows, evaluationRows, goalRows] = await Promise.all([
             playerIds.length
                 ? db.select({ playerId: playersToTeams.playerId, team: teams.name }).from(playersToTeams)
                     .innerJoin(teams, eq(teams.id, playersToTeams.teamId)).where(inArray(playersToTeams.playerId, playerIds))
@@ -127,6 +129,9 @@ router.get('/export', exportLimiter, async (req, res) => {
             db.select({ taskId: eventTaskSignups.taskId, title: eventTasks.title, eventId: eventTasks.eventId, createdAt: eventTaskSignups.createdAt })
                 .from(eventTaskSignups).innerJoin(eventTasks, eq(eventTasks.id, eventTaskSignups.taskId))
                 .where(eq(eventTaskSignups.userId, caller.id)),
+            // Fișa de evoluție: every sheet about the player, drafts included, and the goals.
+            playerIds.length ? db.select().from(playerEvaluations).where(inArray(playerEvaluations.playerId, playerIds)) : [],
+            playerIds.length ? db.select().from(playerGoals).where(inArray(playerGoals.playerId, playerIds)) : [],
         ]);
 
         const stamp = new Date().toISOString();
@@ -151,6 +156,8 @@ router.get('/export', exportLimiter, async (req, res) => {
             ridesOffered: rideRows,
             transport: transportRows,
             taskSignups: taskRows,
+            evaluations: evaluationRows,
+            goals: goalRows,
             legalAcceptances: acceptanceRows,
             privacyRequests: requestRows,
             accessRequests: accessRows,

@@ -412,3 +412,17 @@ export async function notifyTransport(params: {
     }[params.type];
     return notifyPlayers(params.playerIds, () => ({ type: params.type, ...content, eventId: params.eventId }), undefined, params.excludeUserIds ?? []);
 }
+
+/**
+ * Fișa de evoluție: a coach published evaluations. The player and their
+ * parents are told in the app, once per child; no push and no email.
+ */
+export async function notifyEvaluationPublished(params: { playerIds: number[]; period: string }) {
+    if (!params.playerIds.length) return 0;
+    return notifyPlayers(params.playerIds, (playerId) => ({
+        type: 'evaluation_published',
+        title: 'Fișa de evoluție',
+        message: `Antrenorul a publicat evaluarea „${params.period}”.`,
+        playerId,
+    }));
+}

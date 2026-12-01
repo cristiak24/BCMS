@@ -26,6 +26,7 @@ export const ADMIN_MENU_ITEMS: { label: string; icon: AdminMenuIconName; href: s
     { label: tr('Clubul meu'), icon: 'domain', href: '/admin/my-club-admin', group: 'Club' },
     { label: tr('Documente'), icon: 'folder', href: '/admin/documents', group: 'Club' },
     { label: tr('Lot'), icon: 'groups', href: '/admin/roster', group: 'Oameni' },
+    { label: tr('Evoluție'), icon: 'trending-up', href: '/admin/evaluations', group: 'Oameni' },
     // "Contacte", not "Agendă": Program has an "Agendă" view (the event list).
     { label: tr('Contacte'), icon: 'contacts', href: '/admin/contacts', group: 'Oameni' },
     { label: tr('Acces & invitații'), icon: 'vpn-key', href: '/admin/manage-access', group: 'Oameni' },

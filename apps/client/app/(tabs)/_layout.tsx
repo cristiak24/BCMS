@@ -20,6 +20,7 @@ const PLAYER_MENU_ITEMS = [
     { href: '/attendance' as const, label: tr('Prezență'), icon: 'fact-check' as const, match: 'attendance' },
     { href: '/payments' as const, label: tr('Plăți'), icon: 'payments' as const, match: 'payments' },
     { href: '/announcements' as const, label: tr('Anunțuri'), icon: 'campaign' as const, match: 'announcements' },
+    { href: '/evolution' as const, label: tr('Evoluție'), icon: 'trending-up' as const, match: 'evolution' },
     { href: '/documents' as const, label: tr('Documente'), icon: 'folder' as const, match: 'documents' },
     { href: '/contacts' as const, label: tr('Contacte'), icon: 'contacts' as const, match: 'contacts' },
     ...(PLAYER_FEATURE_FLAGS.teammatesView
@@ -44,6 +45,7 @@ const COACH_MENU_ITEMS = [
     { href: '/coach/teams' as const, label: tr('Echipe'), icon: 'groups' as const, match: 'coach/team' },
     { href: '/coach/requests' as const, label: tr('Cereri'), icon: 'how-to-reg' as const, match: 'coach/requests' },
     { href: '/coach/announcements' as const, label: tr('Anunțuri'), icon: 'campaign' as const, match: 'coach/announcements' },
+    { href: '/coach/evaluations' as const, label: tr('Evoluție'), icon: 'trending-up' as const, match: 'coach/evaluations' },
     { href: '/coach/l12' as const, label: 'L12', icon: 'assignment' as const, match: 'coach/l12' },
     { href: '/documents' as const, label: tr('Documente'), icon: 'folder' as const, match: 'documents' },
     { href: '/contacts' as const, label: tr('Contacte'), icon: 'contacts' as const, match: 'contacts' },

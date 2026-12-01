@@ -20,7 +20,7 @@ type Category = 'all' | 'schedule' | 'squad' | 'money' | 'access' | 'documents' 
 const CATEGORY_OPTIONS: { key: Category; label: string; prefixes: string[]; platformOnly?: boolean }[] = [
     { key: 'all', label: 'Toate acțiunile', prefixes: [] },
     { key: 'schedule', label: 'Program, prezență și meciuri', prefixes: ['event.', 'attendance.', 'game.'] },
-    { key: 'squad', label: 'Lot, echipe și familii', prefixes: ['player.', 'team.', 'family.', 'family_request.'] },
+    { key: 'squad', label: 'Lot, echipe și familii', prefixes: ['player.', 'team.', 'family.', 'family_request.', 'evaluation.'] },
     { key: 'money', label: 'Bani', prefixes: ['finance.'] },
     { key: 'access', label: 'Conturi, invitații și cereri', prefixes: ['club_admin.', 'user.', 'manage_access.', 'invitation.', 'auth.'] },
     { key: 'documents', label: 'Documente și date personale', prefixes: ['document.', 'privacy.'] },
@@ -45,6 +45,8 @@ const ACTION_LABELS: Record<string, string> = {
     'event.created': 'Eveniment creat',
     'event.deleted': 'Eveniment șters',
     'event.updated': 'Eveniment modificat',
+    'evaluation.criteria_saved': 'Criteriile fișei de evoluție modificate',
+    'evaluation.published': 'Fișe de evoluție publicate',
     'family.guardian_invite_create': 'Invitație pentru părinte',
     'family_request.approve': 'Înscriere aprobată',
     'family_request.deny': 'Înscriere respinsă',

@@ -1074,3 +1074,97 @@ export const eventTaskSignups = pgTable("event_task_signups", {
 			name: "event_task_signups_user_id_users_id_fk"
 		}).onDelete('cascade'),
 ]);
+
+// Fișa de evoluție (migration 0032): the criteria a club rates its players on
+// (five defaults, created on first use; admins rename, add, reorder, archive).
+export const evaluationCriteria = pgTable("evaluation_criteria", {
+	id: serial().primaryKey().notNull(),
+	clubId: integer("club_id").notNull(),
+	label: varchar({ length: 60 }).notNull(),
+	sort: integer().default(0).notNull(),
+	archived: boolean().default(false).notNull(),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("evaluation_criteria_club_idx").on(table.clubId),
+	foreignKey({
+			columns: [table.clubId],
+			foreignColumns: [clubs.id],
+			name: "evaluation_criteria_club_id_clubs_id_fk"
+		}).onDelete('cascade'),
+]);
+
+// One coach's assessment of one player, on one team, for one period
+// („Toamnă 2026”): a level 1–4 per criterion and a short message. Families see
+// it only once published (lib/evaluationRules.ts).
+export const playerEvaluations = pgTable("player_evaluations", {
+	id: serial().primaryKey().notNull(),
+	clubId: integer("club_id").notNull(),
+	playerId: integer("player_id").notNull(),
+	teamId: integer("team_id").notNull(),
+	coachUserId: integer("coach_user_id"),
+	period: varchar({ length: 40 }).notNull(),
+	// { [criterionId]: 1..4 }
+	scores: jsonb().default({}).notNull(),
+	summary: text().default('').notNull(),
+	// 'draft' | 'published'
+	status: varchar({ length: 12 }).default('draft').notNull(),
+	publishedAt: timestamp("published_at", { mode: 'string' }),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	unique("player_evaluations_player_team_period_unique").on(table.playerId, table.teamId, table.period),
+	index("player_evaluations_team_period_idx").on(table.teamId, table.period),
+	foreignKey({
+			columns: [table.clubId],
+			foreignColumns: [clubs.id],
+			name: "player_evaluations_club_id_clubs_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.playerId],
+			foreignColumns: [players.id],
+			name: "player_evaluations_player_id_players_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.teamId],
+			foreignColumns: [teams.id],
+			name: "player_evaluations_team_id_teams_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.coachUserId],
+			foreignColumns: [users.id],
+			name: "player_evaluations_coach_user_id_users_id_fk"
+		}).onDelete('set null'),
+]);
+
+// What a player works on next (1–3 open at a time). Only staff mark one
+// „atins” (achieved) or drop it; families read the open and achieved ones.
+export const playerGoals = pgTable("player_goals", {
+	id: serial().primaryKey().notNull(),
+	clubId: integer("club_id").notNull(),
+	playerId: integer("player_id").notNull(),
+	title: varchar({ length: 140 }).notNull(),
+	dueDate: date("due_date", { mode: 'string' }),
+	// 'open' | 'achieved' | 'dropped'
+	status: varchar({ length: 12 }).default('open').notNull(),
+	achievedAt: timestamp("achieved_at", { mode: 'string' }),
+	createdBy: integer("created_by"),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("player_goals_player_idx").on(table.playerId),
+	foreignKey({
+			columns: [table.clubId],
+			foreignColumns: [clubs.id],
+			name: "player_goals_club_id_clubs_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.playerId],
+			foreignColumns: [players.id],
+			name: "player_goals_player_id_players_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.createdBy],
+			foreignColumns: [users.id],
+			name: "player_goals_created_by_users_id_fk"
+		}).onDelete('set null'),
+]);
