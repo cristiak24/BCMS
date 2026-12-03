@@ -87,6 +87,13 @@ const loadMemberAnnouncements = () => import('../app/(tabs)/announcements');
 const MemberAnnouncements = lazyRoute(loadMemberAnnouncements);
 const loadCoachAnnouncements = () => import('../app/(coach)/announcements');
 const CoachAnnouncements = lazyRoute(loadCoachAnnouncements);
+// Deplasări (Val 6): one screen, three areas.
+const loadMemberTransport = () => import('../app/(tabs)/transport/[id]');
+const MemberTransport = lazyRoute(loadMemberTransport);
+const loadCoachTransport = () => import('../app/(coach)/transport/[id]');
+const CoachTransport = lazyRoute(loadCoachTransport);
+const loadAdminTransport = () => import('../app/(admin)/transport/[id]');
+const AdminTransport = lazyRoute(loadAdminTransport);
 const loadMemberContacts = () => import('../app/(tabs)/contacts');
 const MemberContacts = lazyRoute(loadMemberContacts);
 const loadCoachL12Match = () => import('../app/(coach)/l12/match/[id]');
@@ -200,6 +207,7 @@ const ROUTE_CHUNKS: Array<[string, Loader[]]> = [
   ['/attendance', [loadPlayerLayout, loadPlayerAttendance]],
   ['/documents', [loadPlayerLayout, loadMemberDocuments]],
   ['/announcements', [loadPlayerLayout, loadMemberAnnouncements]],
+  ['/transport/:id', [loadPlayerLayout, loadMemberTransport]],
   ['/contacts', [loadPlayerLayout, loadMemberContacts]],
   ['/stats/:id', [loadPlayerLayout, loadMemberGameStats]],
   ['/payments', [loadPlayerLayout, loadPlayerPayments]],
@@ -214,6 +222,7 @@ const ROUTE_CHUNKS: Array<[string, Loader[]]> = [
   ['/coach/l12', [loadPlayerLayout, loadCoachL12]],
   ['/coach/requests', [loadPlayerLayout, loadCoachRequests]],
   ['/coach/announcements', [loadPlayerLayout, loadCoachAnnouncements]],
+  ['/coach/transport/:id', [loadPlayerLayout, loadCoachTransport]],
   ['/coach/stats/:id', [loadPlayerLayout, loadCoachGameStats]],
   ['/coach/l12/match/:id', [loadPlayerLayout, loadCoachL12Match]],
   ['/coach/l12/team/:id', [loadPlayerLayout, loadCoachL12Team]],
@@ -237,6 +246,7 @@ const ROUTE_CHUNKS: Array<[string, Loader[]]> = [
   ['/admin/l12', [loadAdminLayout, loadAdminL12]],
   ['/admin/documents', [loadAdminLayout, loadAdminDocuments]],
   ['/admin/announcements', [loadAdminLayout, loadAdminAnnouncements]],
+  ['/admin/transport/:id', [loadAdminLayout, loadAdminTransport]],
   ['/admin/contacts', [loadAdminLayout, loadAdminContacts]],
   ['/admin/stats/:id', [loadAdminLayout, loadAdminGameStats]],
   ['/admin/l12/match/:id', [loadAdminLayout, loadAdminL12Match]],
@@ -410,6 +420,7 @@ export default function App() {
                   <Route path="/attendance" element={<PlayerAttendance />} />
                   <Route path="/documents" element={<MemberDocuments />} />
                   <Route path="/announcements" element={<MemberAnnouncements />} />
+                  <Route path="/transport/:id" element={<MemberTransport />} />
                   <Route path="/contacts" element={<MemberContacts />} />
                   <Route path="/stats/:id" element={<MemberGameStats />} />
                   <Route path="/payments" element={<PlayerPayments />} />
@@ -434,6 +445,7 @@ export default function App() {
                   <Route path="l12" element={<CoachL12 />} />
                   <Route path="requests" element={<CoachRequests />} />
                   <Route path="announcements" element={<CoachAnnouncements />} />
+                  <Route path="transport/:id" element={<CoachTransport />} />
                   <Route path="stats/:id" element={<CoachGameStats />} />
                   <Route path="l12/match/:id" element={<CoachL12Match />} />
                   <Route path="l12/team/:id" element={<CoachL12Team />} />
@@ -461,6 +473,7 @@ export default function App() {
                   <Route path="l12" element={<AdminL12 />} />
                   <Route path="documents" element={<AdminDocuments />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
+                  <Route path="transport/:id" element={<AdminTransport />} />
                   <Route path="contacts" element={<AdminContacts />} />
                   <Route path="stats/:id" element={<AdminGameStats />} />
                   <Route path="l12/match/:id" element={<AdminL12Match />} />

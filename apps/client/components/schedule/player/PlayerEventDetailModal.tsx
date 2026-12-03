@@ -22,6 +22,8 @@ import RsvpStaffSummary from '../../rsvp/RsvpStaffSummary';
 import { useMyResponses } from '../../../hooks/useMyResponses';
 import { useActiveChild } from '../../family/useActiveChild';
 import { eventTakesResponses, responsesOpen } from '../../../utils/rsvp';
+import TransportSummary from '../../logistics/TransportSummary';
+import { transportPath } from '../../../utils/logistics';
 /**
  * Read-only event sheet for the player/coach surfaces (Home + Schedule).
  * No management actions — those stay admin-only.
@@ -138,6 +140,13 @@ export function PlayerEventDetailModal({
     router.push(`/coach/attendance?event=${event.id}` as any);
   };
   const status = myStatus?.status ? STATUS_META[myStatus.status.toLowerCase()] : null;
+  // Deplasare (Val 6): an upcoming team event; the summary decides whether it shows.
+  const showTransport = Boolean(event && event.id > 0 && event.teamId != null && !isPast && !cancelled && (isPlayer || role === 'coach'));
+  const openTransport = () => {
+    if (!event) return;
+    onClose();
+    router.push(transportPath(role, event.id) as any);
+  };
 
   const addToCalendar = () => {
     if (!event) return;
@@ -237,6 +246,8 @@ export function PlayerEventDetailModal({
                 ) : null}
 
                 {showStaffResponses ? <RsvpStaffSummary eventId={event.id} variant="sheet" onOpenList={openResponseList} /> : null}
+
+                {showTransport ? <TransportSummary eventId={event.id} eventType={event.type} onOpen={openTransport} /> : null}
 
                 {description ? (
                   <DetailRow icon="info-outline">

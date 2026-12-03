@@ -66,6 +66,11 @@ function getActivePlayerItem<T extends { href: string; match: string; label: str
     // Pages without a menu entry still need a truthful header title (not "Acasă").
     if (/\/stats\//.test(normalizedPathname)) return { ...items[0], label: tr('Statistică meci'), match: 'stats' };
     if (normalizedPathname.startsWith('/coach/l12')) return { ...items[0], label: 'L12', match: 'coach/l12' };
+    // Deplasare (Val 6) is reached from an event: under „Program”.
+    if (/^\/(coach\/)?transport\//.test(normalizedPathname)) {
+        const schedule = items.find((item) => item.href === '/schedule');
+        return { ...(schedule ?? items[0]), label: tr('Deplasare') };
+    }
     return items[0];
 }
 

@@ -23,6 +23,8 @@ import { isNotFound } from '../../../services/apiClient';
 import { useLeaveGuard } from '../../../hooks/useLeaveGuard';
 import LeaveGuardDialog from '../../../components/ui/LeaveGuardDialog';
 import RsvpStaffSummary from '../../../components/rsvp/RsvpStaffSummary';
+import TransportSummary from '../../../components/logistics/TransportSummary';
+import { normalizeRole } from '../../../utils/authSession';
 import { eventTakesResponses } from '../../../utils/rsvp';
 
 /** Roles the server lets change an event (ensureTeamAccess); others only read it. */
@@ -307,6 +309,11 @@ export default function EventDetailScreen() {
   // right column, so a long list doesn't push Echipă and Acțiuni (with „Lista
   // de prezență”) below it (audit 2026-11-29 P2-2).
   const responsesCard = eventTakesResponses(event) ? <RsvpStaffSummary eventId={event.id} variant="card" /> : null;
+  // Deplasare (Val 6): admins only — accountants and staff don't organise trips.
+  const isAdmin = ['admin', 'superadmin'].includes(normalizeRole(session?.role));
+  const transportCard = isAdmin && event.teamId != null
+    ? <TransportSummary eventId={event.id} eventType={event.type} variant="card" onOpen={() => router.push(`/admin/transport/${event.id}` as any)} />
+    : null;
   const scoreMatch = (event.description ?? '').match(SCORE_RE);
   const sides = event.type === 'match' ? event.title.split(/\s+vs\s+/i) : [];
   const description = cleanDescription(event.description);
@@ -413,6 +420,7 @@ export default function EventDetailScreen() {
               </Card>
 
               {isMobile ? responsesCard : null}
+              {isMobile ? transportCard : null}
 
               <Card
                 title="Unde"
@@ -525,6 +533,7 @@ export default function EventDetailScreen() {
                   ) : null}
                 </View>
               </Card>
+              {isMobile ? null : transportCard}
               {isMobile ? null : responsesCard}
             </View>
           </View>

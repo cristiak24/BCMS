@@ -27,7 +27,15 @@ const KIND_BY_TYPE: Record<string, PushKind> = {
     payment_reminder: 'payment_overdue',
     announcement: 'announcement',
     announcement_reminder: 'announcement',
+    // Deplasări (Val 6): under the family switches they belong with.
+    transport_open: 'event_new',
+    transport_reminder: 'rsvp_reminder',
+    ride_cancelled: 'event_changed',
+    transport_removed: 'event_changed',
 };
+
+/** Deplasări notices open the event's transport page. */
+export const TRANSPORT_TYPES = ['transport_open', 'transport_reminder', 'ride_cancelled', 'transport_removed'];
 
 const FAMILY_KINDS: PushKind[] = ['event_new', 'event_changed', 'rsvp_reminder', 'payment_overdue', 'announcement'];
 const STAFF_KINDS: PushKind[] = ['rsvp_declined', 'announcement'];
@@ -124,6 +132,8 @@ export function pushPath(item: PushItem, role: string) {
     } else if (item.type === 'rsvp_declined' && item.eventId != null) {
         path = role === 'coach' ? '/coach/attendance' : `/admin/attendance/${item.eventId}`;
         if (role === 'coach') params.set('event', String(item.eventId));
+    } else if (TRANSPORT_TYPES.includes(item.type) && item.eventId != null) {
+        path = transportPath(role, item.eventId);
     } else if (item.type === 'payment_reminder') {
         path = '/payments';
     } else if (item.eventId != null) {
@@ -134,6 +144,13 @@ export function pushPath(item: PushItem, role: string) {
     if (item.notificationId != null) params.set('n', String(item.notificationId));
     const query = params.toString();
     return query ? `${path}?${query}` : path;
+}
+
+/** The transport page of an event, in each role's shell (Val 6). */
+export function transportPath(role: string, eventId: number) {
+    if (role === 'coach') return `/coach/transport/${eventId}`;
+    if (role === 'admin') return `/admin/transport/${eventId}`;
+    return `/transport/${eventId}`;
 }
 
 /** The announcements page of each role (Val 5). */

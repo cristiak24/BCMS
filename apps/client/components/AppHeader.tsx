@@ -12,6 +12,7 @@ import type { AppNotification } from '../services/notificationsApi';
 
 import { tr } from '../i18n';
 import { announcementsPath } from '../utils/announcements';
+import { TRANSPORT_NOTICES, transportPath } from '../utils/logistics';
 type AppHeaderProps = {
   title: string;
   subtitle?: string;
@@ -108,6 +109,9 @@ export default function AppHeader({
     } else if (notification.type === 'rsvp_declined' && notification.eventId != null) {
       // „Nu vine” (Val 3): straight to that session's attendance list.
       router.push(session?.role === 'coach' ? `/coach/attendance?event=${notification.eventId}` : `/admin/attendance/${notification.eventId}`);
+    } else if (TRANSPORT_NOTICES.includes(notification.type) && notification.eventId != null) {
+      // Deplasări (Val 6): the event's transport page (every child on the team shows there).
+      router.push(transportPath(session?.role, notification.eventId) as any);
     } else if (notification.type === 'privacy_request') {
       router.push(session?.role === 'superadmin' ? '/super-admin/privacy' : '/admin/privacy');
     } else if (notification.eventId != null) {

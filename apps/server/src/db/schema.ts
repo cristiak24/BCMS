@@ -934,3 +934,143 @@ export const announcementReads = pgTable("announcement_reads", {
 			name: "announcement_reads_user_id_users_id_fk"
 		}).onDelete('cascade'),
 ]);
+
+// ── Deplasări (Val 6, migration 0033) ─────────────────────────────────────
+// Transport to an event (cars offered by families or the club, a seat per
+// child) and the help a home match needs (tasks with a few places each).
+// lib/logisticsRules.ts has the rules, routes/logistics.ts the access.
+
+// Per event: whether staff opened the transport list, and the last reminder.
+export const eventLogistics = pgTable("event_logistics", {
+	eventId: integer("event_id").primaryKey().notNull(),
+	transportOpen: boolean("transport_open").default(false).notNull(),
+	openedBy: integer("opened_by"),
+	openedAt: timestamp("opened_at", { mode: 'string' }),
+	lastRemindedAt: timestamp("last_reminded_at", { mode: 'string' }),
+	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.eventId],
+			foreignColumns: [events.id],
+			name: "event_logistics_event_id_events_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.openedBy],
+			foreignColumns: [users.id],
+			name: "event_logistics_opened_by_users_id_fk"
+		}).onDelete('set null'),
+]);
+
+// A car (or the club's minibus) going to an event. Deleted with its driver's
+// account: the families booked in it lose the seat, not the event.
+export const eventRides = pgTable("event_rides", {
+	id: serial().primaryKey().notNull(),
+	eventId: integer("event_id").notNull(),
+	clubId: integer("club_id").notNull(),
+	driverUserId: integer("driver_user_id").notNull(),
+	label: varchar({ length: 80 }).notNull(),
+	seats: integer().notNull(),
+	departurePlace: varchar("departure_place", { length: 120 }).notNull(),
+	departureAt: timestamp("departure_at", { mode: 'string' }),
+	note: varchar({ length: 200 }),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("event_rides_event_idx").on(table.eventId),
+	index("event_rides_driver_idx").on(table.driverUserId),
+	foreignKey({
+			columns: [table.eventId],
+			foreignColumns: [events.id],
+			name: "event_rides_event_id_events_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.clubId],
+			foreignColumns: [clubs.id],
+			name: "event_rides_club_id_clubs_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.driverUserId],
+			foreignColumns: [users.id],
+			name: "event_rides_driver_user_id_users_id_fk"
+		}).onDelete('cascade'),
+]);
+
+// How each child gets to the event: a seat in a car (ride_id) or on their own
+// (ride_id null). One row per child and event, so a child can't hold two seats.
+export const eventTransport = pgTable("event_transport", {
+	eventId: integer("event_id").notNull(),
+	playerId: integer("player_id").notNull(),
+	rideId: integer("ride_id"),
+	setBy: integer("set_by"),
+	updatedAt: timestamp("updated_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	primaryKey({ columns: [table.eventId, table.playerId], name: "event_transport_pk" }),
+	index("event_transport_ride_idx").on(table.rideId),
+	foreignKey({
+			columns: [table.eventId],
+			foreignColumns: [events.id],
+			name: "event_transport_event_id_events_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.playerId],
+			foreignColumns: [players.id],
+			name: "event_transport_player_id_players_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.rideId],
+			foreignColumns: [eventRides.id],
+			name: "event_transport_ride_id_event_rides_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.setBy],
+			foreignColumns: [users.id],
+			name: "event_transport_set_by_users_id_fk"
+		}).onDelete('set null'),
+]);
+
+// Help asked for at an event („Masa oficială”, „Apă și fructe”), with places.
+export const eventTasks = pgTable("event_tasks", {
+	id: serial().primaryKey().notNull(),
+	eventId: integer("event_id").notNull(),
+	clubId: integer("club_id").notNull(),
+	title: varchar({ length: 80 }).notNull(),
+	slots: integer().notNull(),
+	createdBy: integer("created_by"),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("event_tasks_event_idx").on(table.eventId),
+	foreignKey({
+			columns: [table.eventId],
+			foreignColumns: [events.id],
+			name: "event_tasks_event_id_events_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.clubId],
+			foreignColumns: [clubs.id],
+			name: "event_tasks_club_id_clubs_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.createdBy],
+			foreignColumns: [users.id],
+			name: "event_tasks_created_by_users_id_fk"
+		}).onDelete('set null'),
+]);
+
+export const eventTaskSignups = pgTable("event_task_signups", {
+	taskId: integer("task_id").notNull(),
+	userId: integer("user_id").notNull(),
+	createdAt: timestamp("created_at", { mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	primaryKey({ columns: [table.taskId, table.userId], name: "event_task_signups_pk" }),
+	index("event_task_signups_user_idx").on(table.userId),
+	foreignKey({
+			columns: [table.taskId],
+			foreignColumns: [eventTasks.id],
+			name: "event_task_signups_task_id_event_tasks_id_fk"
+		}).onDelete('cascade'),
+	foreignKey({
+			columns: [table.userId],
+			foreignColumns: [users.id],
+			name: "event_task_signups_user_id_users_id_fk"
+		}).onDelete('cascade'),
+]);

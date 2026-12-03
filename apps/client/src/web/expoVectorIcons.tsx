@@ -10,6 +10,8 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarDays,
+  CarFront,
+  HandHelping,
   Camera,
   Check,
   CheckCircle,
@@ -144,6 +146,9 @@ const iconMap: Record<string, typeof Circle> = {
   'account-balance-wallet': WalletCards,
   add: Plus,
   'alternate-email': AtSign,
+  // Deplasări (Val 6).
+  'directions-car': CarFront,
+  'volunteer-activism': HandHelping,
   apartment: Home,
   apps: Grid3X3,
   'arrow-back': ChevronLeft,

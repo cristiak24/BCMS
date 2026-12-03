@@ -108,14 +108,16 @@ function emailRows(rows: Array<typeof notifications.$inferInsert>, path: string)
     })));
 }
 
-async function notifyPlayers(playerIds: number[], build: (playerId: number) => NewNotification, emailPath?: string) {
+async function notifyPlayers(playerIds: number[], build: (playerId: number) => NewNotification, emailPath?: string, excludeUserIds: number[] = []) {
     const recipients = await recipientsForPlayers(playerIds);
+    const excluded = new Set(excludeUserIds);
     const rows: Array<typeof notifications.$inferInsert> = [];
     const children: number[] = [];
     const seen = new Set<string>();
     for (const [playerId, userIds] of recipients) {
         const content = build(playerId);
         for (const userId of userIds) {
+            if (excluded.has(userId)) continue;
             // A parent of two children on the same team hears about one event once.
             const key = `${userId}:${content.eventId ?? ''}:${content.type}:${content.eventId ? '' : playerId}`;
             if (seen.has(key)) continue;
@@ -371,4 +373,42 @@ export async function notifyAnnouncement(params: {
         await insertAndPush(chunk, (_row, index) => children[index]?.childId ?? null);
     }
     return rows.length;
+}
+
+/**
+ * Deplasări (Val 6): to the families of the given players, in the app (and
+ * push). `excludeUserIds` leaves out whoever made the change — a driver who
+ * cancels their own car doesn't need telling.
+ */
+export async function notifyTransport(params: {
+    type: 'transport_open' | 'transport_reminder' | 'ride_cancelled' | 'transport_removed';
+    playerIds: number[];
+    eventId: number;
+    title: string;
+    startTime: string;
+    rideLabel?: string;
+    excludeUserIds?: number[];
+}) {
+    if (!params.playerIds.length) return 0;
+    const when = formatWhen(params.startTime);
+    const ride = params.rideLabel ?? 'mașină';
+    const content = {
+        transport_open: {
+            title: 'Transport pentru deplasare',
+            message: `Pentru „${params.title}” de ${when} poți oferi locuri în mașină sau poți rezerva unul.`,
+        },
+        transport_reminder: {
+            title: 'Cum ajungeți la eveniment?',
+            message: `„${params.title}” de ${when}: rezervă un loc într-o mașină sau alege „Pe cont propriu”.`,
+        },
+        ride_cancelled: {
+            title: 'O mașină nu mai merge',
+            message: `„${ride}” nu mai merge la „${params.title}”. Alege altă mașină sau „Pe cont propriu”.`,
+        },
+        transport_removed: {
+            title: 'Locul din mașină a fost anulat',
+            message: `Locul în „${ride}” pentru „${params.title}” a fost anulat. Alege altă mașină sau „Pe cont propriu”.`,
+        },
+    }[params.type];
+    return notifyPlayers(params.playerIds, () => ({ type: params.type, ...content, eventId: params.eventId }), undefined, params.excludeUserIds ?? []);
 }

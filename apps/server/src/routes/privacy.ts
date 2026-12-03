@@ -18,6 +18,10 @@ import {
     playersToTeams,
     announcements,
     announcementReads,
+    eventRides,
+    eventTaskSignups,
+    eventTasks,
+    eventTransport,
 } from '../db/schema';
 import { authenticate } from '../middleware/auth';
 import { rateLimit } from '../middleware/rateLimit';
@@ -92,7 +96,7 @@ router.get('/export', exportLimiter, async (req, res) => {
             : await resolveSelfPlayer({ id: caller.id, role: caller.role, email: caller.email }).then((row) => (row ? [row] : []));
         const playerIds = linkedPlayers.map((player) => player.id);
 
-        const [teamRows, attendanceRows, paymentRows, notificationRows, acceptanceRows, requestRows, accessRows, responseRows, pushDeviceRows, pushPreferenceRows, announcementReadRows, authoredRows] = await Promise.all([
+        const [teamRows, attendanceRows, paymentRows, notificationRows, acceptanceRows, requestRows, accessRows, responseRows, pushDeviceRows, pushPreferenceRows, announcementReadRows, authoredRows, rideRows, transportRows, taskRows] = await Promise.all([
             playerIds.length
                 ? db.select({ playerId: playersToTeams.playerId, team: teams.name }).from(playersToTeams)
                     .innerJoin(teams, eq(teams.id, playersToTeams.teamId)).where(inArray(playersToTeams.playerId, playerIds))
@@ -117,6 +121,12 @@ router.get('/export', exportLimiter, async (req, res) => {
                 .where(eq(announcementReads.userId, caller.id)),
             db.select({ id: announcements.id, title: announcements.title, body: announcements.body, sendAt: announcements.sendAt, deletedAt: announcements.deletedAt })
                 .from(announcements).where(eq(announcements.authorUserId, caller.id)),
+            // Deplasări (Val 6): cars offered, how the children get there, tasks signed up for.
+            db.select().from(eventRides).where(eq(eventRides.driverUserId, caller.id)),
+            playerIds.length ? db.select().from(eventTransport).where(inArray(eventTransport.playerId, playerIds)) : [],
+            db.select({ taskId: eventTaskSignups.taskId, title: eventTasks.title, eventId: eventTasks.eventId, createdAt: eventTaskSignups.createdAt })
+                .from(eventTaskSignups).innerJoin(eventTasks, eq(eventTasks.id, eventTaskSignups.taskId))
+                .where(eq(eventTaskSignups.userId, caller.id)),
         ]);
 
         const stamp = new Date().toISOString();
@@ -138,6 +148,9 @@ router.get('/export', exportLimiter, async (req, res) => {
             pushPreferences: pushPreferenceRows[0] ?? null,
             announcementReads: announcementReadRows,
             announcementsWritten: authoredRows,
+            ridesOffered: rideRows,
+            transport: transportRows,
+            taskSignups: taskRows,
             legalAcceptances: acceptanceRows,
             privacyRequests: requestRows,
             accessRequests: accessRows,

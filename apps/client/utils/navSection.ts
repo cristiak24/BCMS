@@ -8,6 +8,7 @@ const DETAIL_PARENTS: [prefix: string, section: string][] = [
   ['/admin/team/', '/admin/my-club-admin'],
   ['/admin/player/', '/admin/roster'],
   ['/admin/event/', '/admin/schedule'],
+  ['/admin/transport/', '/admin/schedule'],
   ['/admin/attendance/', '/admin/schedule'],
   ['/admin/stats/', '/admin/schedule'],
   ['/admin/match/', '/admin/schedule'],
