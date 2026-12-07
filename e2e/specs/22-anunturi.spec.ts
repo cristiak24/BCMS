@@ -30,7 +30,8 @@ test('a coach writes to their team; the parent confirms from Acasă; the coach s
   await expect(dialog.getByText(/Ajunge la/).first()).toBeVisible();
   await dialog.getByRole('button', { name: 'Trimite' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByText('Anunțul a fost trimis.')).toBeVisible();
+  // The toast, not its copy in the screen-reader live region.
+  await expect(page.locator('#continut').getByText('Anunțul a fost trimis.')).toBeVisible();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
 
   // The parent (Matei is on U12): the card on Acasă, „Am citit” right there.

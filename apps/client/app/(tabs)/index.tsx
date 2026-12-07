@@ -34,6 +34,7 @@ import SectionHeader from '../../components/ui/SectionHeader';
 import { EmptyState, ErrorState } from '../../components/ui/ScreenState';
 import { PlayerEventDetailModal } from '../../components/schedule/player/PlayerEventDetailModal';
 import RsvpChip from '../../components/rsvp/RsvpChip';
+import QuickRsvp from '../../components/rsvp/QuickRsvp';
 import { loadMyResponses, useMyResponses } from '../../hooks/useMyResponses';
 import { eventTakesResponses, responseLabel, responsesOpen } from '../../utils/rsvp';
 import TeamStandingsCard from '../../components/standings/TeamStandingsCard';
@@ -597,7 +598,7 @@ function getRelativeLabel(value: string) {
  * time and place. A row of one list, not a card — the type used to be coded
  * three times (tinted tile, coloured label, chip).
  */
-function AgendaRow({ event, onDetails, isParent }: { event: HubEvent; onDetails: () => void; isParent: boolean }) {
+function AgendaRow({ event, onDetails, isParent, childFirstName }: { event: HubEvent; onDetails: () => void; isParent: boolean; childFirstName?: string | null }) {
   const meta = getEventTypeMeta(event.type);
   // „Vin / Nu vin / Poate” in place of the chevron while it can be given (Val 3).
   const answers = useMyResponses();
@@ -609,8 +610,11 @@ function AgendaRow({ event, onDetails, isParent }: { event: HubEvent; onDetails:
   const relative = isOngoing(event) ? tr('În desfășurare') : getRelativeLabel(event.startTime);
   const label = getEventCategory(event);
 
+  // Still to answer: the answer right under the row (audit P3-11).
+  const quick = open && !answer;
+
   return (
-    <DenseRow className="!p-0">
+    <DenseRow stacked className="!p-0 !gap-0">
       <Pressable
         onPress={onDetails}
         accessibilityRole="button"
@@ -636,12 +640,21 @@ function AgendaRow({ event, onDetails, isParent }: { event: HubEvent; onDetails:
             {[formatTimeRange(event.startTime, event.endTime), event.venueName || event.location || tr('Teren club')].join(' · ')}
           </Text>
         </View>
-        {showResponse ? (
+        {showResponse && !quick ? (
           <RsvpChip status={answer?.status} open={open} voice={voice} />
         ) : (
           <MaterialIcons name="chevron-right" size={20} color="var(--c-faint)" />
         )}
       </Pressable>
+      {quick ? (
+        <QuickRsvp
+          eventId={event.id}
+          eventTitle={event.title}
+          voice={voice}
+          childFirstName={isParent ? childFirstName : null}
+          className="pl-3 sm:pl-[68px] pr-3 pb-3"
+        />
+      ) : null}
     </DenseRow>
   );
 }
@@ -1175,7 +1188,7 @@ function PlayerHomeScreen() {
               {agendaRows.length ? (
                 <DenseList label={tr('Urmează')}>
                   {agendaRows.map((event) => (
-                    <AgendaRow key={event.id} event={event} isParent={isParent} onDetails={() => setSelectedEvent(event)} />
+                    <AgendaRow key={event.id} event={event} isParent={isParent} childFirstName={activeChild?.firstName ?? null} onDetails={() => setSelectedEvent(event)} />
                   ))}
                 </DenseList>
               ) : (
