@@ -283,6 +283,13 @@ function PlayerPaymentsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // Red only for a restanță; a fee that is merely due („Scadent în 11 zile”) is amber.
+  const hasOverdue = summary?.fees.some((fee) => fee.status === 'overdue' && fee.amount > 0) ?? false;
+  const dueTone = !summary?.outstandingAmount
+    ? { bg: 'var(--c-success-bg)', fg: 'var(--c-success-fg)' }
+    : hasOverdue
+      ? { bg: 'var(--c-danger-bg)', fg: 'var(--c-danger-fg)' }
+      : { bg: 'var(--c-warning-bg)', fg: 'var(--c-warning-fg)' };
   const payableFees = useMemo(
     () => summary?.fees.filter((fee) => fee.amount > 0) ?? [],
     [summary]
@@ -507,11 +514,11 @@ function PlayerPaymentsScreen() {
               <View className="flex-row items-center gap-2.5">
                 <View
                   className="rounded-full px-2.5 py-1"
-                  style={{ backgroundColor: summary?.outstandingAmount ? 'var(--c-danger-bg)' : 'var(--c-success-bg)' }}
+                  style={{ backgroundColor: dueTone.bg }}
                 >
                   <Text
                     className="text-[11px] font-semibold"
-                    style={{ color: summary?.outstandingAmount ? 'var(--c-danger-fg)' : 'var(--c-success-fg)' }}
+                    style={{ color: dueTone.fg }}
                   >
                     {summary?.dueLabel ? trServer(summary.dueLabel) : tr('Achitat')}
                   </Text>

@@ -304,7 +304,10 @@ export default function CoachDashboardScreen() {
                   ) : null}
                   {nextEvents.length ? (
                     <DenseList label={tr('Sesiuni următoare')}>
-                      {nextEvents.map((event) => <SessionRow key={event.id} inList event={event} />)}
+                      {/* A row opens the session in Prezență: answers, marks and the event sheet (it did nothing). */}
+                      {nextEvents.map((event) => (
+                        <SessionRow key={event.id} inList event={event} onPress={() => router.push(`/coach/attendance?event=${event.id}` as any)} />
+                      ))}
                     </DenseList>
                   ) : (
                     <EmptyState

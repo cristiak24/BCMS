@@ -806,7 +806,8 @@ export default function FinancialSettingsPage() {
                                 }
                             />
 
-                            <View className="flex-col md:flex-row md:items-center gap-2 mb-3">
+                            {/* Wraps: in the two-column layout at 1280px the search used to shrink to „Caută docume…”. */}
+                            <View className="flex-col md:flex-row md:flex-wrap md:items-center gap-2 mb-3">
                                 <FilterChips<'all' | AccountingStatus>
                                     label="Filtru documente"
                                     value={documentFilter}
@@ -818,7 +819,7 @@ export default function FinancialSettingsPage() {
                                         count: f.key === 'all' ? uploads.length : uploads.filter((u) => u.accountingStatus === f.key).length,
                                     }))}
                                 />
-                                <View className="flex-row items-center gap-2 rounded-[10px] px-3 h-9 [@media(pointer:coarse)]:h-11 border md:ml-auto md:w-[220px]" style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)' } as any}>
+                                <View className="flex-row items-center gap-2 rounded-[10px] px-3 h-9 [@media(pointer:coarse)]:h-11 border md:ml-auto md:w-[220px] md:shrink-0" style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)' } as any}>
                                     <MaterialIcons name="search" size={15} color="var(--c-faint)" />
                                     <TextInput
                                         value={documentSearch}

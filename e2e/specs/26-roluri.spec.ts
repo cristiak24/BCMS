@@ -24,3 +24,25 @@ test('a coach team page is under „Echipe”', async ({ page }) => {
   await expect(nav.getByRole('link', { name: 'Echipe' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Acasă' })).not.toHaveAttribute('aria-current', 'page');
 });
+
+test('a session on the coach Acasă opens it in Prezență', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'coach');
+  await page.goto('/coach/dashboard');
+  const first = page.getByRole('list', { name: 'Sesiuni următoare' }).getByRole('button').first();
+  const title = (await first.getAttribute('aria-label'))!.split(',')[0];
+  await first.click();
+  await expect(page).toHaveURL(/\/coach\/attendance\?event=\d+/);
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+});
+
+test('a fee that is only due is not shown in red', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'parent');
+  await page.goto('/payments');
+  const badge = page.getByText(/^Scadent în \d+ zile$/);
+  await expect(badge).toBeVisible();
+  const color = await badge.evaluate((el) => getComputedStyle(el).color);
+  const danger = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--c-danger-fg)'; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; });
+  expect(color).not.toBe(danger);
+});
