@@ -46,3 +46,13 @@ test('a fee that is only due is not shown in red', async ({ page }) => {
   const danger = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--c-danger-fg)'; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; });
   expect(color).not.toBe(danger);
 });
+
+test('a match’s stats page sits under „Program”, not „Acasă”', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, 'player');
+  await page.goto(`/stats/${seedIds().events.u12Match}`);
+  await expect(page.getByText(/^Statistică meci · /)).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Meniu principal' });
+  await expect(nav.getByRole('link', { name: 'Program' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'Acasă' })).not.toHaveAttribute('aria-current', 'page');
+});

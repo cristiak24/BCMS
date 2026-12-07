@@ -65,7 +65,12 @@ function getActivePlayerItem<T extends { href: string; match: string; label: str
     const match = items.find((item) => normalizedPathname.startsWith(item.href));
     if (match) return match;
     // Pages without a menu entry still need a truthful header title (not "Acasă").
-    if (/\/stats\//.test(normalizedPathname)) return { ...items[0], label: tr('Statistică meci'), match: 'stats' };
+    // A match's stats are reached from an event: under „Program”, not „Acasă”
+    // (the sidebar marks this item's href).
+    if (/\/stats\//.test(normalizedPathname)) {
+        const schedule = items.find((item) => item.href === '/schedule');
+        return { ...(schedule ?? items[0]), label: tr('Statistică meci') };
+    }
     if (normalizedPathname.startsWith('/coach/l12')) return { ...items[0], label: 'L12', match: 'coach/l12' };
     // A team's page (/coach/team/:id) sits under „Echipe”, not „Acasă”.
     if (normalizedPathname.startsWith('/coach/team/')) {
