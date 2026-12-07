@@ -53,6 +53,8 @@ type SidebarProps = {
      * boxed icons and the brand-tinted active row for the other roles.
      */
     plain?: boolean;
+    /** The item to mark when a detail page's URL starts with none of them (e.g. /coach/team/:id under Echipe). */
+    activeHref?: string;
 };
 
 /** Open-items count next to a menu label (e.g. open GDPR requests). */
@@ -64,7 +66,7 @@ export function MenuBadge({ count }: { count: number }) {
     );
 }
 
-export default function Sidebar({ items = ADMIN_MENU_ITEMS, subtitle, plain = false }: SidebarProps) {
+export default function Sidebar({ items = ADMIN_MENU_ITEMS, subtitle, plain = false, activeHref }: SidebarProps) {
     const { pathname } = useLocation();
     const { session } = useSession();
     const { width } = useResponsive();
@@ -103,7 +105,8 @@ export default function Sidebar({ items = ADMIN_MENU_ITEMS, subtitle, plain = fa
                 {items.filter((item) => !item.superadminOnly || isSuperadmin(session)).map((item, index, shown) => {
                     const cleanHref = item.href;
                     const groupStart = item.group && item.group !== shown[index - 1]?.group;
-                    const isActive = normalizedPathname.startsWith(cleanHref) || (cleanHref === '/admin/dashboard' && normalizedPathname === '/admin');
+                    const isActive = normalizedPathname.startsWith(cleanHref) || (cleanHref === '/admin/dashboard' && normalizedPathname === '/admin')
+                        || (activeHref === cleanHref && !shown.some((other) => normalizedPathname.startsWith(other.href)));
                     return (
                         <Fragment key={item.href}>
                         {groupStart ? (

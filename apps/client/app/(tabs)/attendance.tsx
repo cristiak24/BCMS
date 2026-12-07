@@ -188,6 +188,8 @@ function PlayerAttendanceScreen() {
   const pager = usePagination(filteredRecords, PAGE_SIZE, `${filter}:${filteredRecords.length}`);
   const streak = useMemo(() => currentStreak(markedRecords), [markedRecords]);
   const tone = rateTone(summary.rate, summary.total);
+  // Below the session threshold the ring shows „—”, as on Acasă: 1 of 1 is not 100%.
+  const shownRate = summary.total < ATTENDANCE_MIN_SESSIONS ? null : summary.rate;
   const isParent = session?.role === 'parent';
 
   const loadData = useCallback(async (showSpinner = false) => {
@@ -230,14 +232,14 @@ function PlayerAttendanceScreen() {
             : `${tone.label} · ${summary.total ? tr('{0} din {1}', { '0': summary.present, '1': plural(summary.total, 'sesiune', 'sesiuni') }) : tr('nicio sesiune marcată')} · ${ATTENDANCE_PERIOD_LABEL.toLowerCase()}`}
           leading={loading || error ? undefined : (
             <ProgressRing
-              value={summary.rate}
+              value={shownRate}
               size={60}
               stroke={7}
               color={tone.color}
-              label={summary.rate == null ? tr('Rată prezență indisponibilă') : tr('Rată prezență {0}%', { '0': summary.rate })}
+              label={shownRate == null ? tr('Rată prezență indisponibilă') : tr('Rată prezență {0}%', { '0': shownRate })}
             >
               <Text className="f-display t-num text-[15px] font-extrabold" style={{ color: 'var(--c-ink-strong)' }}>
-                {summary.rate == null ? '—' : `${summary.rate}%`}
+                {shownRate == null ? '—' : `${shownRate}%`}
               </Text>
             </ProgressRing>
           )}

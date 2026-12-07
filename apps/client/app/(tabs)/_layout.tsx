@@ -40,7 +40,8 @@ const COACH_MENU_ITEMS = [
     { href: '/coach/dashboard' as const, label: tr('Acasă'), icon: 'grid-view' as const, match: 'coach/dashboard' },
     { href: '/schedule' as const, label: tr('Program'), icon: 'calendar-today' as const, match: 'schedule' },
     { href: '/coach/attendance' as const, label: tr('Prezență'), icon: 'fact-check' as const, match: 'coach/attendance' },
-    { href: '/coach/teams' as const, label: tr('Echipe'), icon: 'groups' as const, match: 'coach/teams' },
+    // 'coach/team' also covers a team's page (/coach/team/:id).
+    { href: '/coach/teams' as const, label: tr('Echipe'), icon: 'groups' as const, match: 'coach/team' },
     { href: '/coach/requests' as const, label: tr('Cereri'), icon: 'how-to-reg' as const, match: 'coach/requests' },
     { href: '/coach/announcements' as const, label: tr('Anunțuri'), icon: 'campaign' as const, match: 'coach/announcements' },
     { href: '/coach/l12' as const, label: 'L12', icon: 'assignment' as const, match: 'coach/l12' },
@@ -54,7 +55,7 @@ const COACH_MENU_ITEMS = [
 // the "More" sheet, same pattern as the admin mobile nav.
 const MOBILE_PRIMARY_MATCHES = [
     'myclub', 'schedule', 'attendance', 'payments',
-    'coach/dashboard', 'coach/attendance', 'coach/teams',
+    'coach/dashboard', 'coach/attendance', 'coach/team',
 ];
 
 type TabMenuItem = (typeof PLAYER_MENU_ITEMS)[number] | (typeof COACH_MENU_ITEMS)[number];
@@ -66,6 +67,11 @@ function getActivePlayerItem<T extends { href: string; match: string; label: str
     // Pages without a menu entry still need a truthful header title (not "Acasă").
     if (/\/stats\//.test(normalizedPathname)) return { ...items[0], label: tr('Statistică meci'), match: 'stats' };
     if (normalizedPathname.startsWith('/coach/l12')) return { ...items[0], label: 'L12', match: 'coach/l12' };
+    // A team's page (/coach/team/:id) sits under „Echipe”, not „Acasă”.
+    if (normalizedPathname.startsWith('/coach/team/')) {
+        const teams = items.find((item) => item.href === '/coach/teams');
+        if (teams) return { ...teams, label: tr('Echipă') };
+    }
     // Deplasare (Val 6) is reached from an event: under „Program”.
     if (/^\/(coach\/)?transport\//.test(normalizedPathname)) {
         const schedule = items.find((item) => item.href === '/schedule');
@@ -135,7 +141,7 @@ function PlayerTabsLayoutContent() {
         <div className="flex flex-1 min-h-screen bg-[var(--c-bg)] lg:flex-row flex-col">
             {/* Keyboard users skip the menu (12+ stops) straight to the page. */}
             <a href="#continut" className="skip-link">{tr('Sari la conținut')}</a>
-            <Sidebar items={menuItems} plain />
+            <Sidebar items={menuItems} plain activeHref={activePlayerItem.href} />
 
             <div className="flex flex-1 min-w-0 flex-col relative">
                 <div className="lg:hidden sticky top-0 z-30">

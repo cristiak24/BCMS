@@ -13,6 +13,7 @@ import { GENDER_LABELS, LEVEL_LABELS } from '../../../components/myclub/teamDisp
 import { useSession } from '../../../context/AuthContext';
 import { attendanceRateColor, eventTypeMeta, formatEventDateTime } from '../../../components/team/playerTeamDisplay';
 import { plural } from '../../../utils/plural';
+import { ATTENDANCE_MIN_SESSIONS } from '../../../utils/attendanceRate';
 
 import { tr, appLocale } from '../../../i18n';
 /**
@@ -89,6 +90,7 @@ function TeamCard({ team, onOpen, isParent }: { team: MyTeamSummary; onOpen: () 
   ].filter(Boolean) as string[];
 
   const next = team.nextEvent;
+  const ownRate = team.attendance.total < ATTENDANCE_MIN_SESSIONS ? null : team.attendance.rate;
   const nextMeta = next ? eventTypeMeta(next.type) : null;
 
   return (
@@ -137,8 +139,9 @@ function TeamCard({ team, onOpen, isParent }: { team: MyTeamSummary; onOpen: () 
       <View className="flex-row items-center justify-between gap-3 pt-3 border-t" style={{ borderColor: 'var(--c-border)' } as any}>
         <Text className="t-eyebrow" style={{ color: 'var(--c-faint)' }}>{isParent ? tr('Prezența copilului') : tr('Prezența mea')}</Text>
         <View className="flex-row items-baseline gap-1.5">
-          <Text className="f-display t-num text-[18px] font-extrabold" style={{ color: attendanceRateColor(team.attendance.rate) }}>
-            {team.attendance.rate == null ? '—' : `${team.attendance.rate}%`}
+          {/* Below the session threshold: „—”, as on Acasă and Prezență. */}
+          <Text className="f-display t-num text-[18px] font-extrabold" style={{ color: ownRate == null ? 'var(--c-muted)' : attendanceRateColor(ownRate) }}>
+            {ownRate == null ? '—' : `${ownRate}%`}
           </Text>
           {team.attendance.total ? (
             <Text className="text-[12px] font-medium" style={{ color: 'var(--c-muted)' }}>
