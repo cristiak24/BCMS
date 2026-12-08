@@ -169,7 +169,8 @@ export function GlassStat({
                     <Text className="hidden lg:flex text-[11px] font-medium mt-1.5" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{label}</Text>
                 </>
             ) : (
-                <Text className="text-[11px] font-medium mt-1.5" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{label}</Text>
+                // Two lines: „Evenimente viitoare” in a third of a phone row was cut to „Evenimente vii…”.
+                <Text className="text-[11px] font-medium mt-1.5" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>{label}</Text>
             )}
             {bar != null ? (
                 <View className="h-1 rounded-full overflow-hidden mt-1.5" style={{ backgroundColor: 'var(--c-surface-3)' }}>

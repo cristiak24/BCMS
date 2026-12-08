@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from '@/src/web/
 import { MaterialIcons } from '@/src/web/expoVectorIcons';
 import { useLocalSearchParams, useRouter } from '@/src/web/expoRouter';
 import { Skeleton } from '../../../components/ui/Skeleton';
+import { DenseList, DenseRow } from '../../../components/ui/DenseList';
 import { EmptyState, ErrorState } from '../../../components/ui/ScreenState';
 import PageContainer from '../../../components/ui/PageContainer';
 import PageHero, { GlassStat, StatStrip } from '../../../components/admin/PageHero';
@@ -47,10 +48,7 @@ function EventRow({ event, trailing, note }: { event: MyTeamEvent; trailing?: Re
   const meta = eventTypeMeta(event.type);
 
   return (
-    <View
-      className="rounded-[14px] border px-3.5 py-2.5 gap-2 ui-lift"
-      style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface)', boxShadow: 'var(--e-sm)' } as any}
-    >
+    <DenseRow stacked>
       <View className="flex-row items-center gap-3">
         {/* Date tile instead of a repeated icon: on a schedule, the day is what
             the eye is actually scanning for. */}
@@ -63,7 +61,7 @@ function EventRow({ event, trailing, note }: { event: MyTeamEvent; trailing?: Re
           <Text className="f-display text-[14px] font-bold" style={{ color: 'var(--c-ink-strong)', letterSpacing: '-0.01em' } as any} numberOfLines={1}>{event.title}</Text>
           <View className="flex-row items-center gap-1.5 mt-0.5">
             <MaterialIcons name={meta.icon} size={13} color="var(--c-faint)" />
-            <Text className="text-[12px] font-medium flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+            <Text className="text-[12px] font-medium flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
               {meta.label}{event.location ? ` · ${event.location}` : ''}
             </Text>
           </View>
@@ -77,7 +75,7 @@ function EventRow({ event, trailing, note }: { event: MyTeamEvent; trailing?: Re
           <Text className="text-[12px] font-medium leading-5" style={{ color: 'var(--c-ink-soft)' }}>{note}</Text>
         </View>
       ) : null}
-    </View>
+    </DenseRow>
   );
 }
 
@@ -93,14 +91,9 @@ function StatusBadge({ status }: { status: string | null }) {
 
 function TeammateTile({ player }: { player: MyTeamDetail['roster'][number] }) {
   return (
-    <View
-      className="flex-row items-center gap-3 rounded-[12px] border px-3 py-2.5 min-w-0"
-      style={{
-        borderColor: player.isMe ? 'var(--c-brand-fg)' : 'var(--c-border)',
-        backgroundColor: player.isMe ? 'var(--c-surface-tint)' : 'var(--c-surface-2)',
-      } as any}
-    >
-      <View className="h-9 w-9 rounded-full items-center justify-center shrink-0" style={{ backgroundColor: 'var(--c-surface-tint)' }}>
+    <DenseRow selected={player.isMe} className="min-w-0">
+      {/* On the tinted „Tu” row a tint disc would vanish into the row. */}
+      <View className="h-9 w-9 rounded-full items-center justify-center shrink-0" style={{ backgroundColor: player.isMe ? 'var(--c-surface)' : 'var(--c-surface-tint)' }}>
         <Text className="text-[12px] font-bold" style={{ color: 'var(--c-brand-fg)' }}>{getInitials(player.firstName, player.lastName)}</Text>
       </View>
 
@@ -120,7 +113,7 @@ function TeammateTile({ player }: { player: MyTeamDetail['roster'][number] }) {
           <Text className="text-[12.5px] font-bold" style={{ color: 'var(--c-ink)' }}>#{player.number}</Text>
         </View>
       ) : null}
-    </View>
+    </DenseRow>
   );
 }
 
@@ -128,11 +121,7 @@ function DetailSkeleton() {
   return (
     <View className="gap-4" accessibilityRole="progressbar" accessibilityLabel={tr('Se încarcă echipa')}>
             <Skeleton className="h-11 w-full rounded-[12px]" />
-      <View className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <Skeleton key={index} className="h-[68px] w-full rounded-[12px]" />
-        ))}
-      </View>
+      <Skeleton className="h-[340px] w-full rounded-[14px]" />
     </View>
   );
 }
@@ -307,9 +296,9 @@ export default function PlayerTeamDetailScreen() {
               team.roster.length === 0 ? (
                 <EmptyState icon="groups" compact title={tr('Lotul e gol')} message={tr('Încă nu sunt jucători în această echipă.')} />
               ) : (
-                <View className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                <DenseList label={tr('Lot')}>
                   {team.roster.map((player) => <TeammateTile key={player.id} player={player} />)}
-                </View>
+                </DenseList>
               )
             ) : null}
 
@@ -320,7 +309,9 @@ export default function PlayerTeamDetailScreen() {
                   {team.upcomingEvents.length === 0 ? (
                     <EmptyState icon="event-busy" compact title={tr('Niciun eveniment programat')} message={tr('Antrenamentele și meciurile viitoare apar aici.')} />
                   ) : (
-                    team.upcomingEvents.map((event) => <EventRow key={event.id} event={event} />)
+                    <DenseList label={tr('Urmează')}>
+                      {team.upcomingEvents.map((event) => <EventRow key={event.id} event={event} />)}
+                    </DenseList>
                   )}
                 </View>
 
@@ -329,14 +320,16 @@ export default function PlayerTeamDetailScreen() {
                   {team.recentEvents.length === 0 ? (
                     <EmptyState icon="history" compact title={tr('Niciun eveniment trecut')} message={tr('Istoricul echipei apare aici după primele sesiuni.')} />
                   ) : (
-                    team.recentEvents.map((event) => (
-                      <EventRow
-                        key={event.id}
-                        event={event}
-                        note={event.coachNote}
-                        trailing={<StatusBadge status={event.myStatus} />}
-                      />
-                    ))
+                    <DenseList label={tr('Recente')}>
+                      {team.recentEvents.map((event) => (
+                        <EventRow
+                          key={event.id}
+                          event={event}
+                          note={event.coachNote}
+                          trailing={<StatusBadge status={event.myStatus} />}
+                        />
+                      ))}
+                    </DenseList>
                   )}
                 </View>
               </View>
@@ -364,16 +357,18 @@ export default function PlayerTeamDetailScreen() {
                     message={tr('Sesiunile la care antrenorul îți marchează prezența în această echipă apar aici.')}
                   />
                 ) : (
-                  markedEvents.map((event) => (
-                    <EventRow
-                      key={event.id}
-                      event={event}
-                      // The coach's note on *this player* for that session, not
-                      // the shared team note shown on the events tab.
-                      note={event.myNote}
-                      trailing={<StatusBadge status={event.myStatus} />}
-                    />
-                  ))
+                  <DenseList label={tr('Sesiuni recente marcate')}>
+                    {markedEvents.map((event) => (
+                      <EventRow
+                        key={event.id}
+                        event={event}
+                        // The coach's note on *this player* for that session, not
+                        // the shared team note shown on the events tab.
+                        note={event.myNote}
+                        trailing={<StatusBadge status={event.myStatus} />}
+                      />
+                    ))}
+                  </DenseList>
                 )}
               </View>
             ) : null}

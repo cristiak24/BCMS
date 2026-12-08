@@ -5,7 +5,7 @@
  * the payments table says „Stare”, not „Status”; an empty attendance note
  * is not „Salvat”.
  */
-import { test, expect, signIn, expectNoHorizontalScroll } from '../support/fixtures';
+import { test, expect, signIn, seedIds, expectNoHorizontalScroll } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 
 /**
@@ -90,5 +90,21 @@ test('the accountant reads first that fees are the admin’s to change', async (
   const noticeTop = (await notice.boundingBox())!.y;
   const feeTop = (await page.getByText('Cotizație lunară').first().boundingBox())!.y;
   expect(noticeTop).toBeLessThan(feeTop);
+  await expectNoHorizontalScroll(page);
+});
+
+test('player team detail: the squad is one list and the tile labels are whole', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'player', { theme: 'dark' });
+  await page.goto(`/team/${seedIds().teams.u12}`);
+  const squad = page.getByRole('list', { name: 'Lot' });
+  await expect(squad).toBeVisible();
+  await expect(squad.getByRole('listitem')).toHaveCount(6);
+  await expect(squad.getByRole('listitem').filter({ hasText: 'Luca Marin' })).toContainText('Tu');
+  const label = page.getByText(/^Evenimente viitoare$|^Eveniment viitor$/).first();
+  await expect(label).toBeVisible();
+  expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.getByRole('tab', { name: /Evenimente/ }).click();
+  await expect(page.getByRole('list', { name: 'Urmează' })).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
