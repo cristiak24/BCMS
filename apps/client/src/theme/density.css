@@ -153,6 +153,14 @@
   border-color: var(--c-brand-surface) !important;
 }
 
+/* FormField: the <input> sits borderless inside a framed row that shows focus
+   itself (indigo border + soft ring), so the rule above drew a second, inner
+   1px frame around the text. */
+.field-bare:focus,
+.field-bare:focus-visible {
+  outline: none !important;
+}
+
 /* ── iOS focus-zoom guard ───────────────────────────────────────────────────
  * Mobile Safari zooms the whole page when you focus a field whose font-size is
  * under 16px — which is why tapping the search yanked the viewport. Forcing

@@ -139,3 +139,19 @@ test('phone: the schedule keeps a time range on one line; home says „Antrename
   await expect(typeLine).toBeVisible();
   await expect(typeLine).not.toHaveText(/ {2}/);
 });
+
+test('a focused profile field shows one frame, not a second one inside it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'player', { theme: 'dark' });
+  await page.goto('/account');
+  const tel = page.locator('input[inputmode="tel"]').first();
+  await tel.click();
+  await page.keyboard.type('0712');
+  await expect(tel).toHaveValue('0712');
+  expect(await tel.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  // The frame around it still says where focus is.
+  expect(await tel.evaluate((el) => getComputedStyle(el.parentElement!).borderTopColor)).not.toBe(
+    await page.locator('input').first().evaluate(() => getComputedStyle(document.body).color),
+  );
+  await expect(page.getByText('Ai modificări nesalvate')).toBeVisible();
+});

@@ -60,7 +60,7 @@ export function FormField({
             setFocused(false);
             inputProps.onBlur?.(event);
           }}
-          className={`flex-1 min-w-0 bg-transparent text-[14px] font-medium outline-none ${inputProps.multiline ? 'min-h-[72px] resize-none leading-5' : 'h-full'}`}
+          className={`field-bare flex-1 min-w-0 bg-transparent text-[14px] font-medium outline-none ${inputProps.multiline ? 'min-h-[72px] resize-none leading-5' : 'h-full'}`}
           style={{ color: 'var(--c-ink)', border: 'none' } as any}
         />
         {secureTextEntry ? (
