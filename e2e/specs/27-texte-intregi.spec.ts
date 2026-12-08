@@ -108,3 +108,20 @@ test('player team detail: the squad is one list and the tile labels are whole', 
   await expect(page.getByRole('list', { name: 'Urmează' })).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test('desktop: the attendance badge ends its row; a phone-less contact says so once', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, 'player');
+  await page.goto('/attendance');
+  const row = page.getByRole('listitem').filter({ hasText: 'Antrenament U12' }).first();
+  const badge = row.getByText('Prezent', { exact: true });
+  await expect(badge).toBeVisible();
+  const [rowBox, badgeBox] = [await row.boundingBox(), await badge.boundingBox()];
+  expect(rowBox!.x + rowBox!.width - (badgeBox!.x + badgeBox!.width)).toBeLessThan(40);
+
+  await signIn(page, 'accountant');
+  await page.goto('/admin/contacts');
+  const andrei = page.getByRole('listitem').filter({ hasText: 'Andrei Vasile' }).first();
+  await expect(andrei.getByText('Fără număr', { exact: true })).toBeVisible();
+  await expect(andrei.getByText('Niciun număr de telefon încă.')).toBeHidden();
+});

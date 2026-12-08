@@ -265,7 +265,8 @@ function PlayerCard({
           ) : null}
         </View>
       ) : readOnly ? (
-        <Text className="t-meta pl-12" style={{ color: 'var(--c-faint)' }}>{tr('Niciun număr de telefon încă.')}</Text>
+        // From md up the row's own column already says „Fără număr”.
+        <Text className={`t-meta pl-12 ${wide ? 'md:hidden' : ''}`} style={{ color: 'var(--c-faint)' }}>{tr('Niciun număr de telefon încă.')}</Text>
       ) : null}
 
       {family && !editing ? (

@@ -108,7 +108,9 @@ function AttendanceRow({ record }: { record: PlayerAttendanceRecord }) {
 
   return (
     <DenseRow stacked={Boolean(note)}>
-      <View className="flex-row items-center gap-3">
+      {/* Full width: in a plain (row) DenseRow it shrank to its text and the
+          badge sat beside the title instead of at the row's end. */}
+      <View className="flex-row items-center gap-3 w-full">
         <DateTile value={record.event.startTime} fg="var(--c-muted)" bg="var(--c-surface-2)" size={44} dayFirst />
         <View className="flex-1 min-w-0">
           <Text className="text-[14.5px] font-bold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>
