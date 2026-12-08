@@ -2,7 +2,8 @@
  * Texte întregi (audit 2026-12-08): on a phone the role screens wrap their
  * meta lines instead of cutting them with „…”, days carry no leading zero
  * („mie., 9 dec.”), the child's team sits on the switcher's label line and
- * the payments table says „Stare”, not „Status”.
+ * the payments table says „Stare”, not „Status”; an empty attendance note
+ * is not „Salvat”.
  */
 import { test, expect, signIn, expectNoHorizontalScroll } from '../support/fixtures';
 import type { Page } from '@playwright/test';
@@ -64,4 +65,30 @@ test('payments table says „Stare”', async ({ page }) => {
   await page.goto('/payments');
   await expect(page.getByText('Stare', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Status', { exact: true })).toHaveCount(0);
+});
+
+test('an empty attendance note does not say „Salvat”', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'coach', { theme: 'dark' });
+  await page.goto('/coach/attendance');
+  const toggle = page.getByRole('button', { name: /^Adaugă notă: / }).first();
+  // Read before the click: the label then becomes „Ascunde nota: …”.
+  const name = (await toggle.getAttribute('aria-label'))!.replace(/^Adaugă notă: /, '');
+  await toggle.click();
+  await expect(page.getByRole('textbox', { name: `Notă pentru ${name}` })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Salvat', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Salvează nota' })).toBeDisabled();
+});
+
+test('the accountant reads first that fees are the admin’s to change', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'accountant', { theme: 'dark' });
+  await page.goto('/admin/finance');
+  await page.getByRole('tab', { name: 'Setări' }).or(page.getByRole('button', { name: 'Setări' })).first().click();
+  const notice = page.getByText(/^Doar administratorul clubului poate modifica cotizația și taxele/);
+  await expect(notice).toBeVisible();
+  const noticeTop = (await notice.boundingBox())!.y;
+  const feeTop = (await page.getByText('Cotizație lunară').first().boundingBox())!.y;
+  expect(noticeTop).toBeLessThan(feeTop);
+  await expectNoHorizontalScroll(page);
 });

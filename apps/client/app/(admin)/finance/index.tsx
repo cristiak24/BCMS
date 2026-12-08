@@ -701,6 +701,16 @@ export default function FinancialSettingsPage() {
             ) : null}
             {activeTab === 'Settings' && !(settingsError && !settings) && (
                 <View className="mb-20">
+                    {/* Read-only for the accountant: said first, before tiles that
+                        look like fields (it was a line at the bottom of the page). */}
+                    {!canEditFees ? (
+                        <View className="flex-row items-start gap-2 rounded-[10px] border px-3 py-2.5 mb-4" style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)' } as any}>
+                            <MaterialIcons name="lock-outline" size={15} color="var(--c-muted)" style={{ marginTop: 1 }} />
+                            <Text className="flex-1 text-[12.5px] leading-[18px]" style={{ color: 'var(--c-ink-soft)' }}>
+                                Doar administratorul clubului poate modifica cotizația și taxele. Le vezi aici pentru evidență.
+                            </Text>
+                        </View>
+                    ) : null}
                     {/* ── Fees: the monthly fee + due day, then the extra fees ── */}
                     <View className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
                         <FinanceCard>

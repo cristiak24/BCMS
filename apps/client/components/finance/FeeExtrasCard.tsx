@@ -175,9 +175,8 @@ export default function FeeExtrasCard({ settings, onSaved, onNotify, readOnly = 
                 </Text>
             </View>
 
-            {readOnly ? (
-                <Text className="text-[12px] font-medium" style={{ color: 'var(--c-muted)' }}>Doar administratorul clubului poate modifica taxele.</Text>
-            ) : editing ? (
+            {/* Read-only: the finance page says so above both cards. */}
+            {readOnly ? null : editing ? (
                 <View className="flex-row items-center gap-2 flex-wrap">
                     <Button size="sm" label="Renunță" disabled={saving} onPress={() => { reset(); setMessage(null); setEditing(false); }} />
                     <Button variant="primary" size="sm" icon="save" label="Salvează" loading={saving} disabled={!valid || !dirty} onPress={() => setConfirming(true)} />

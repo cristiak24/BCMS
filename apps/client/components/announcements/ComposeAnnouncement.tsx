@@ -353,7 +353,7 @@ export default function ComposeAnnouncement({
         value={title}
         onChangeText={(value: string) => { setTitle(value); setError(null); }}
         maxLength={TITLE_MAX}
-        placeholder={tr('ex. Antrenamentul de joi se mută la Sala Olimpia')}
+        placeholder={tr('ex. Antrenamentul de joi se mută')}
       />
       <View>
         <FormField

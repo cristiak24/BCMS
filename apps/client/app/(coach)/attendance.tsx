@@ -181,8 +181,10 @@ function AttendanceRow({
             <Button
               size="sm"
               variant={noteDirty ? 'primary' : 'secondary'}
-              icon={noteDirty ? 'save' : 'check'}
-              label={noteDirty ? tr('Salvează nota') : tr('Salvat')}
+              // „Salvat” only for a note that is stored: an empty, untouched
+              // field said „Salvat” before anything was written.
+              icon={noteDirty || !player.note.trim() ? 'save' : 'check'}
+              label={noteDirty || !player.note.trim() ? tr('Salvează nota') : tr('Salvat')}
               disabled={!noteDirty || unmarked || busy || locked}
               loading={savingNote}
               onPress={saveNote}
