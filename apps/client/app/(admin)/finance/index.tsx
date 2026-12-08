@@ -974,31 +974,21 @@ export default function FinancialSettingsPage() {
                                                 <View className="items-end shrink-0">
                                                     <Text className="t-num text-[14px] font-bold" style={{ color: reversed ? 'var(--c-muted)' : 'var(--c-ink)', textDecorationLine: reversed ? 'line-through' : 'none' } as any}>{formatCurrency(payment.amount, payment.currency)}</Text>
                                                     <Text className="text-[11.5px] font-semibold" style={{ color: tone }}>{label}</Text>
-                                                    {/* Phones: under the sum, with its name — a lone ⊖ said nothing. */}
+                                                    {/* Under the sum, with its name, at every width: beside it,
+                                                        the narrow desktop column squeezed the team and method
+                                                        into three lines. Its own icon: „Redeschide” uses the undo arrow. */}
                                                     {canReverse ? (
                                                         <Button
                                                             size="sm"
                                                             variant="ghost"
                                                             icon="remove-circle-outline"
                                                             label="Stornează"
-                                                            className="sm:hidden mt-1"
+                                                            className="mt-1"
                                                             accessibilityLabel={reverseLabel}
                                                             onPress={startReverse}
                                                         />
                                                     ) : null}
                                                 </View>
-                                                {canReverse ? (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        // Its own icon: „Redeschide” (a document) uses the undo arrow.
-                                                        icon="remove-circle-outline"
-                                                        label="Stornează"
-                                                        className="hidden sm:flex"
-                                                        accessibilityLabel={reverseLabel}
-                                                        onPress={startReverse}
-                                                    />
-                                                ) : null}
                                             </View>
                                         );
                                     })}
