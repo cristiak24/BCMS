@@ -125,3 +125,17 @@ test('desktop: the attendance badge ends its row; a phone-less contact says so o
   await expect(andrei.getByText('Fără număr', { exact: true })).toBeVisible();
   await expect(andrei.getByText('Niciun număr de telefon încă.')).toBeHidden();
 });
+
+test('phone: the schedule keeps a time range on one line; home says „Antrenament · Mâine” with even spaces', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'parent');
+  await page.goto('/schedule');
+  const range = page.getByText('20:00 - 21:00', { exact: true }).first();
+  await expect(range).toBeVisible();
+  expect(await range.evaluate((el) => el.getClientRects().length)).toBe(1);
+
+  await page.goto('/');
+  const typeLine = page.getByText(/^Antrenament · /).first();
+  await expect(typeLine).toBeVisible();
+  await expect(typeLine).not.toHaveText(/ {2}/);
+});

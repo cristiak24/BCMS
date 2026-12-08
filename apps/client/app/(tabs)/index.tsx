@@ -625,10 +625,14 @@ function AgendaRow({ event, onDetails, isParent, childFirstName }: { event: HubE
         <View className="flex-1 min-w-0">
           <View className="flex-row items-center gap-1.5 min-w-0">
             <View className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: meta.solid }} />
-            <Text className="t-label shrink min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{label}</Text>
-            {relative ? (
-              <Text className="t-label shrink-0" style={{ color: relative === tr('Azi') || relative === tr('În desfășurare') ? 'var(--c-brand-fg)' : 'var(--c-muted)' }}>· {relative}</Text>
-            ) : null}
+            {/* One text: as two flex items the row's 6px gap sat before the „·”
+                on top of the space after it („Antrenament  · Mâine”). */}
+            <Text className="t-label shrink min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+              {label}
+              {relative ? (
+                <Text style={{ color: relative === tr('Azi') || relative === tr('În desfășurare') ? 'var(--c-brand-fg)' : 'var(--c-muted)' }}>{` · ${relative}`}</Text>
+              ) : null}
+            </Text>
             {event.coachNote ? (
               <MaterialIcons name="chat-bubble-outline" size={12} color="var(--c-brand-fg)" />
             ) : null}

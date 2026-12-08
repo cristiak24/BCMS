@@ -195,15 +195,20 @@ function MonthEventLine({ event, onPress }: { event: CalendarEvent; onPress: () 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${meta.label}: ${event.title}, ${formatTimeRange(event.startTime, event.endTime)}${rsvp.show && answer ? `, ${answer}` : ''}`}
+      accessibilityLabel={`${meta.label}: ${event.title}, ${formatTimeRange(event.startTime, event.endTime)}, ${event.location || tr('Teren club')}${rsvp.show && answer ? `, ${answer}` : ''}`}
       className="ui-press flex-row items-center gap-2.5 rounded-[10px] px-2 py-2 min-h-[44px] text-left hover:bg-[var(--c-surface-2)]"
     >
       <View className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: meta.solid }} />
       <View className="flex-1 min-w-0">
         <Text className="text-[14px] font-bold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>{event.title}</Text>
         <Text className="t-meta mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
-          {/* NBSPs keep „20:00 - 21:00” on one line when the meta wraps. */}
-          {[meta.label, formatTimeRange(event.startTime, event.endTime).replace(/ /g, '\u00a0'), event.location || tr('Teren club')].join(' · ')}
+          {/* Time first and nowrap: „20:00 - 21:00” never splits (NBSPs alone
+              still let the browser break after the „-”). On a phone the type
+              is left to the dot (and the label above) so the place fits the
+              two-line clamp beside „Confirmă”. */}
+          <Text className="whitespace-nowrap">{formatTimeRange(event.startTime, event.endTime)}</Text>
+          <Text className="hidden sm:inline">{` · ${meta.label}`}</Text>
+          {` · ${event.location || tr('Teren club')}`}
         </Text>
       </View>
       {rsvp.show ? (
