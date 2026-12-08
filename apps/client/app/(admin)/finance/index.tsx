@@ -1,5 +1,5 @@
 import { formatPaymentWhen, isDefaultDeskDescription, paymentMethodLabel } from '../../../utils/paymentDate';
-import { parseApiDate } from '@/utils/dates';
+import { formatDate, parseApiDate } from '@/utils/dates';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, Modal, Platform } from '@/src/web/reactNative';
 import ModalBackdrop from '../../../components/ui/ModalBackdrop';
@@ -867,7 +867,7 @@ export default function FinancialSettingsPage() {
                                                     <View className="flex-1 min-w-0">
                                                         <Text className="text-[14px] font-semibold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>{entry.label}</Text>
                                                         <Text className="t-meta mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
-                                                            {entry.uploadedAt.toLocaleDateString('ro-RO')} · {expense ? 'Cheltuială' : 'Factură'}
+                                                            {formatDate(entry.uploadedAt)} · {expense ? 'Cheltuială' : 'Factură'}
                                                         </Text>
                                                     </View>
                                                     <Text className="t-num text-[14px] font-bold shrink-0" style={{ color: 'var(--c-ink)' }}>{formatCurrency(entry.amount)}</Text>

@@ -185,10 +185,13 @@ export default function ChildSwitcher() {
               <Text className="text-[12px] font-bold" style={{ color: 'var(--c-purple-fg)' }}>{getInitials(active.firstName, active.lastName)}</Text>
             </View>
             <View className="flex-1 min-w-0">
-              <Text className="t-label" style={{ color: 'var(--c-muted)' }}>{tr('Copilul tău')}</Text>
+              {/* The team rides on the label line: after the name it wrapped
+                  „Masculin” onto a line of its own at 375 px. */}
+              <Text className="t-label" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+                {active.teams.length ? `${tr('Copilul tău')} · ${active.teams.join(', ')}` : tr('Copilul tău')}
+              </Text>
               <Text className="text-[14.5px] font-semibold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>
                 {active.firstName} {active.lastName}
-                <Text className="text-[12.5px] font-medium" style={{ color: 'var(--c-muted)' }}>{active.teams.length ? ` · ${active.teams.join(', ')}` : ''}</Text>
               </Text>
             </View>
             {children.length > 1 ? <MaterialIcons name={open ? 'expand-less' : 'expand-more'} size={20} color="var(--c-faint)" /> : null}

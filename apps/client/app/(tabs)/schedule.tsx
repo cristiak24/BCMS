@@ -201,8 +201,9 @@ function MonthEventLine({ event, onPress }: { event: CalendarEvent; onPress: () 
       <View className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: meta.solid }} />
       <View className="flex-1 min-w-0">
         <Text className="text-[14px] font-bold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>{event.title}</Text>
-        <Text className="t-meta mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
-          {[meta.label, formatTimeRange(event.startTime, event.endTime), event.location || tr('Teren club')].join(' · ')}
+        <Text className="t-meta mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
+          {/* NBSPs keep „20:00 - 21:00” on one line when the meta wraps. */}
+          {[meta.label, formatTimeRange(event.startTime, event.endTime).replace(/ /g, '\u00a0'), event.location || tr('Teren club')].join(' · ')}
         </Text>
       </View>
       {rsvp.show ? (

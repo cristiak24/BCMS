@@ -85,7 +85,7 @@ export function StatTile({
         {value}
       </Text>
       {hint ? (
-        <Text className="text-[12px] font-medium mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+        <Text className="text-[12px] font-medium mt-0.5" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
           {hint}
         </Text>
       ) : null}
@@ -155,7 +155,7 @@ export function SessionRow({
           </Text>
           <Text className="t-meta" style={{ color: 'var(--c-faint)' }}>·</Text>
           <MaterialIcons name={meta.icon} size={13} color={meta.fg} />
-          <Text className="t-meta flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+          <Text className="t-meta flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
             {detail}
           </Text>
         </View>

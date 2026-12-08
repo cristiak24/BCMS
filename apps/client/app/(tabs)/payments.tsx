@@ -55,7 +55,7 @@ function formatDate(value?: string | null) {
 
   return new Intl.DateTimeFormat(appLocale(), {
     month: 'short',
-    day: '2-digit',
+    day: 'numeric',
     year: 'numeric',
   }).format(date);
 }
@@ -655,7 +655,7 @@ function PlayerPaymentsScreen() {
             >
               <Text className="flex-[2] t-label" style={{ color: 'var(--c-muted)' }}>{tr('Tranzacție')}</Text>
               <Text className="flex-1 t-label" style={{ color: 'var(--c-muted)' }}>{tr('Dată')}</Text>
-              <Text className="flex-1 t-label" style={{ color: 'var(--c-muted)' }}>{tr('Status')}</Text>
+              <Text className="flex-1 t-label" style={{ color: 'var(--c-muted)' }}>{tr('Stare')}</Text>
               <Text className="min-w-[98px] text-right t-label" style={{ color: 'var(--c-muted)' }}>{tr('Sumă')}</Text>
               {/* Over the receipt buttons, so „Sumă” sits above the amounts. */}
               {transactions.some((transaction) => transaction.receiptUrl || transaction.status === 'success') ? <View className="w-10 shrink-0" /> : null}

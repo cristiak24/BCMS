@@ -73,9 +73,9 @@ function Chip({ label }: { label: string }) {
 
 function MetaRow({ icon, children }: { icon: string; children: string }) {
   return (
-    <View className="flex-row items-center gap-2 min-w-0">
+    <View className="flex-row items-start gap-2 min-w-0">
       <MaterialIcons name={icon} size={15} color="var(--c-faint)" />
-      <Text className="text-[12.5px] font-medium flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+      <Text className="text-[12.5px] font-medium flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
         {children}
       </Text>
     </View>

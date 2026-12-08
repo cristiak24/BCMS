@@ -40,7 +40,7 @@ export function eventTypeMeta(type: CalendarEvent['type']): EventTypeMeta {
 export function formatCoachDay(value: string) {
   const date = getEventDate(value);
   if (!date) return value;
-  return new Intl.DateTimeFormat(appLocale(), { day: '2-digit', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short' }).format(date);
 }
 
 /**

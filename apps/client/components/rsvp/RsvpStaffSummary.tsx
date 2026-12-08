@@ -376,7 +376,7 @@ export function NextSessionResponses({ event, title, onPress, className }: {
   const body = (
     <View className="flex-1 min-w-0 gap-1.5">
       <View className="flex-row items-baseline justify-between gap-2">
-        <Text className="t-label" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{title ?? tr('Răspunsuri')}</Text>
+        <Text className="t-label" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>{title ?? tr('Răspunsuri')}</Text>
       </View>
       <ResponseMeter summary={summary} />
       <Text className="text-[12.5px] font-semibold" style={{ color: summary.counts.notGoing ? 'var(--c-ink)' : 'var(--c-ink-soft)' }}>{line}</Text>

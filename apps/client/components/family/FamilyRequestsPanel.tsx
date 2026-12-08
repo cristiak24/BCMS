@@ -200,7 +200,7 @@ function TeamCodes({ codes, onRotate, onToggle, onNotify, defaultOpen = false }:
         <MaterialIcons name="vpn-key" size={17} color="var(--c-brand-fg)" />
         <View className="flex-1 min-w-0">
           <Text className="text-[14px] font-semibold" style={{ color: 'var(--c-ink)' }}>{tr('Codurile echipelor')}</Text>
-          <Text className="t-meta" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>{tr('Trimite-le părinților: se înscriu singuri, tu doar aprobi.')}</Text>
+          <Text className="t-meta" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>{tr('Trimite-le părinților: se înscriu singuri, tu doar aprobi.')}</Text>
         </View>
         <MaterialIcons name={open ? 'expand-less' : 'expand-more'} size={20} color="var(--c-faint)" />
       </Pressable>

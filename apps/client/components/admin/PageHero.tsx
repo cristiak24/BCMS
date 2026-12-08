@@ -178,7 +178,7 @@ export function GlassStat({
             ) : null}
             {/* With a bar too: an attendance rate names its period under it. */}
             {hint ? (
-                <Text className={`${shortLabel ? 'hidden lg:flex ' : ''}text-[10.5px] ${bar != null ? 'mt-1' : 'mt-0.5'}`} style={{ color: 'var(--c-faint)' }} numberOfLines={1}>{hint}</Text>
+                <Text className={`${shortLabel ? 'hidden lg:flex ' : ''}text-[10.5px] ${bar != null ? 'mt-1' : 'mt-0.5'}`} style={{ color: 'var(--c-faint)' }} numberOfLines={2}>{hint}</Text>
             ) : null}
         </View>
     );

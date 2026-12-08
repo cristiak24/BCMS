@@ -116,7 +116,7 @@ function AttendanceRow({ record }: { record: PlayerAttendanceRecord }) {
           </Text>
           <View className="flex-row items-center gap-1.5 mt-1 min-w-0">
             <MaterialIcons name={type.icon} size={13} color="var(--c-faint)" />
-            <Text className="t-meta flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={1}>
+            <Text className="t-meta flex-1 min-w-0" style={{ color: 'var(--c-muted)' }} numberOfLines={2}>
               {[formatTime(record.event.startTime), record.event.location].filter(Boolean).join(' · ')}
             </Text>
           </View>

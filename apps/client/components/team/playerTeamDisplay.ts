@@ -28,7 +28,8 @@ export function formatEventDateTime(value: string) {
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(appLocale(), {
     weekday: 'short',
-    day: '2-digit',
+    // „mie., 9 dec.”: the app's one short day format, no leading zero.
+    day: 'numeric',
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
@@ -38,7 +39,7 @@ export function formatEventDateTime(value: string) {
 export function formatEventDay(value: string) {
   const date = parseApiDate(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(appLocale(), { day: '2-digit', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short' }).format(date);
 }
 
 export function formatEventTime(value: string) {
