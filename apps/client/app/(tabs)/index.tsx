@@ -784,14 +784,17 @@ function PlayerFormStats({
         <FormColumn icon="event-available" label={tr('Consistență')}>
           {hasAttendanceData ? (
             <>
-              <View className="flex-row items-end gap-1.5 mb-2.5 ui-stagger" accessibilityLabel={strip.length === 1 ? tr('Ultima sesiune marcată') : tr('Ultimele {0}', { '0': plural(strip.length, 'sesiune marcată', 'sesiuni marcate') })}>
-                {strip.slice().reverse().map((record) => (
-                  <View
-                    key={record.event.id}
-                    style={{ width: 12, height: 28, borderRadius: 4, backgroundColor: attendanceMarkColor(record.status) }}
-                  />
-                ))}
-              </View>
+              {/* One or two bars read as a chart of nothing: same threshold as the rate. */}
+              {strip.length >= ATTENDANCE_MIN_SESSIONS ? (
+                <View className="flex-row items-end gap-1.5 mb-2.5 ui-stagger" accessibilityRole="image" accessibilityLabel={`${tr('Ultimele {0}', { '0': plural(strip.length, 'sesiune marcată', 'sesiuni marcate') })}: ${tr('{0} cu prezență', { '0': strip.filter((record) => isPresentAttendanceStatus(record.status)).length })}`}>
+                  {strip.slice().reverse().map((record) => (
+                    <View
+                      key={record.event.id}
+                      style={{ width: 12, height: 28, borderRadius: 4, backgroundColor: attendanceMarkColor(record.status) }}
+                    />
+                  ))}
+                </View>
+              ) : null}
               <Text className="text-[13px] font-semibold" style={{ color: 'var(--c-ink-soft)' }}>
                 {streak > 0 ? tr('{0} la rând cu prezență', { '0': plural(streak, 'sesiune', 'sesiuni') }) : tr('Fără sesiuni consecutive momentan')}
               </Text>
@@ -809,7 +812,11 @@ function PlayerFormStats({
         <FormColumn icon="scoreboard" label={tr('Bilanț meciuri')}>
           {hasMatchData ? (
             <>
-              <View className="flex-row items-center gap-1.5 mb-2.5 ui-stagger">
+              <View
+                className="flex-row items-center gap-1.5 mb-2.5 ui-stagger"
+                accessibilityRole="image"
+                accessibilityLabel={recentOutcomes.slice().reverse().map((outcome) => tr(OUTCOME_META[outcome].full)).join(', ')}
+              >
                 {recentOutcomes.slice().reverse().map((outcome, index) => (
                   <View
                     key={index}
@@ -821,7 +828,8 @@ function PlayerFormStats({
                 ))}
               </View>
               <Text className="text-[13px] font-semibold" style={{ color: 'var(--c-ink-soft)' }}>
-                {wins}{tr('V ·')}{' '}{losses}{tr('Î')}{draws ? ` · ${draws}E` : ''}{' '}{tr('în ultimele')}{' '}{wins + losses + draws} meciuri
+                {wins}{tr('V ·')}{' '}{losses}{tr('Î')}{draws ? ` · ${draws}E` : ''}{' '}
+                {wins + losses + draws === 1 ? tr('în ultimul meci') : tr('în ultimele {0}', { '0': plural(wins + losses + draws, 'meci', 'meciuri') })}
               </Text>
             </>
           ) : (
