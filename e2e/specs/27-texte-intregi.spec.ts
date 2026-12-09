@@ -155,3 +155,20 @@ test('a focused profile field shows one frame, not a second one inside it', asyn
   );
   await expect(page.getByText('Ai modificări nesalvate')).toBeVisible();
 });
+
+test('search rows light their own frame on focus, with no second frame inside', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, 'accountant');
+  await page.goto('/admin/finance');
+  const field = page.getByPlaceholder('Caută jucător sau echipă');
+  const idle = await field.evaluate((el) => getComputedStyle(el.parentElement!).borderTopColor);
+  await field.click();
+  expect(await field.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  expect(await field.evaluate((el) => getComputedStyle(el.parentElement!).borderTopColor)).not.toBe(idle);
+
+  await signIn(page, 'parent');
+  await page.goto('/');
+  const header = page.getByPlaceholder(/Caută/).first();
+  await header.click();
+  expect(await header.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+});

@@ -202,7 +202,7 @@ export function Notice({ tone = 'info', icon, children }: { tone?: 'info' | 'war
 export function SearchInput({ value, onChange, placeholder, className }: { value: string; onChange: (value: string) => void; placeholder: string; className?: string }) {
   return (
     <View
-      className={`flex-row items-center gap-2 rounded-[10px] border px-3 h-9 [@media(pointer:coarse)]:h-10 ${className ?? ''}`}
+      className={`field-row flex-row items-center gap-2 rounded-[10px] border px-3 h-9 [@media(pointer:coarse)]:h-10 ${className ?? ''}`}
       style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)' } as any}
     >
       <MaterialIcons name="search" size={16} color="var(--c-faint)" />

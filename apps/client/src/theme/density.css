@@ -161,6 +161,20 @@
   outline: none !important;
 }
 
+/* Search rows (icon + bare <input> inside one framed row): the row takes the
+   same 2px indigo edge a focused field has, and the input draws none of its
+   own — before, a second frame showed inside the row, or the row stayed grey
+   while only the inner frame lit up. `!important` beats the inline border. */
+.field-row:focus-within {
+  border-color: var(--c-brand-surface) !important;
+  outline: 1px solid var(--c-brand-surface);
+  outline-offset: 0;
+}
+.field-row :where(input, textarea):focus,
+.field-row :where(input, textarea):focus-visible {
+  outline: none !important;
+}
+
 /* ── iOS focus-zoom guard ───────────────────────────────────────────────────
  * Mobile Safari zooms the whole page when you focus a field whose font-size is
  * under 16px — which is why tapping the search yanked the viewport. Forcing

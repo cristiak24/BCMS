@@ -151,7 +151,7 @@ export default function AppHeader({
             >
               <MaterialIcons name="arrow-back" size={22} color={theme.colors.ink} />
             </Pressable>
-            <View className="flex-1 flex-row items-center rounded-[12px] px-3 h-11 border" style={{ backgroundColor: 'var(--c-surface-2)', borderColor: 'var(--c-border)' } as any}>
+            <View className="field-row flex-1 flex-row items-center rounded-[12px] px-3 h-11 border" style={{ backgroundColor: 'var(--c-surface-2)', borderColor: 'var(--c-border)' } as any}>
               <MaterialIcons name="search" size={20} color={theme.colors.faint} />
               {/* No autoFocus: opening the field should NOT force the keyboard
                   up — the user taps the field when they want to type. Font is
@@ -275,7 +275,7 @@ export default function AppHeader({
       <View style={{ flex: 1, maxWidth: 380, minWidth: 160 }}>
         {showSearch ? (
         <View
-          className="flex-row items-center rounded-[10px] px-3 py-2 border overflow-hidden focus-within:ring-2 focus-within:ring-[color:var(--c-brand-border)]"
+          className="field-row flex-row items-center rounded-[10px] px-3 py-2 border overflow-hidden"
           style={{ backgroundColor: 'var(--c-surface-2)', borderColor: 'var(--c-border)' } as any}
         >
           <MaterialIcons name="search" size={18} color={theme.colors.faint} />
