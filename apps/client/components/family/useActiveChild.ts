@@ -8,12 +8,19 @@ import { getActiveChildId } from '../../services/apiClient';
  * switching child reloads the page, which also resets this cache.
  */
 
-type FamilyState = { children: FamilyChild[]; pending: FamilyPendingRequest[] };
+/** `failed`: the request didn't answer — not „no child”. Screens show their own error, never „link a child”. */
+type FamilyState = { children: FamilyChild[]; pending: FamilyPendingRequest[]; failed?: boolean };
 
 let cached: Promise<FamilyState> | null = null;
 
 export function loadFamily(force = false) {
-  if (!cached || force) cached = familyApi.children().catch(() => ({ children: [], pending: [] }));
+  if (!cached || force) {
+    cached = familyApi.children().catch(() => {
+      // Not cached: the next screen asks again once the server is back.
+      cached = null;
+      return { children: [], pending: [], failed: true };
+    });
+  }
   return cached;
 }
 

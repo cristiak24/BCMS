@@ -136,11 +136,13 @@ export default function ChildSwitcher() {
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const load = (force = false) => loadFamily(force)
     .then((data) => {
       setChildren(data.children);
       setPending(data.pending);
+      setFailed(Boolean(data.failed));
       // A stale or missing selection quietly becomes the first child.
       const stored = getActiveChildId();
       if (data.children.length && !data.children.some((child) => child.id === stored)) {
@@ -153,7 +155,9 @@ export default function ChildSwitcher() {
     void load();
   }, []);
 
-  if (!children) return null;
+  // A failed load is not „Contul nu e legat încă de un copil”: the page below
+  // already says it couldn't load.
+  if (!children || failed) return null;
 
   const activeId = getActiveChildId();
   const active = children.find((child) => child.id === activeId) ?? children[0] ?? null;

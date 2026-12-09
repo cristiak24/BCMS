@@ -172,3 +172,20 @@ test('search rows light their own frame on focus, with no second frame inside', 
   await header.click();
   expect(await header.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 });
+
+test('server away: screens say so in Romanian, and a parent is not told to link a child', async ({ page, consoleErrors }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'parent');
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.route('**/api/**', (route) => (/\/api\/(auth|e2e|legal|consent)/.test(route.request().url())
+    ? route.continue()
+    : route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Service Unavailable"}' })));
+  await page.goto('/attendance');
+  await expect(page.getByText('Nu am putut încărca prezența')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Service Unavailable/)).toHaveCount(0);
+  await expect(page.getByText('Contul nu e legat încă de un copil')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reîncearcă' }).first()).toBeVisible();
+  // The failed loads are the scenario itself.
+  consoleErrors.splice(0, consoleErrors.length);
+});

@@ -31,3 +31,10 @@ test('a failed load hides the server\'s own text for a 5xx or a broken reply', (
   assert.equal(loadFailureMessage(apiError('Nu ai acces la această acțiune.', 403)), 'Nu ai acces la această acțiune.');
   assert.equal(loadFailureMessage(apiError('Nu ne putem conecta la server.', 0)), 'Nu ne putem conecta la server.');
 });
+
+test('a 5xx status line never reaches the screen; a Romanian 5xx sentence does', () => {
+  assert.equal(userFacingMessage('Service Unavailable', 503), messageForStatus(503));
+  assert.equal(userFacingMessage('Bad Gateway', 502), messageForStatus(502));
+  assert.equal(userFacingMessage('Gateway Timeout', 504), messageForStatus(504));
+  assert.equal(userFacingMessage('Plățile online nu sunt configurate.', 503), 'Plățile online nu sunt configurate.');
+});

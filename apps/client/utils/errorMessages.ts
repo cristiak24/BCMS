@@ -29,6 +29,9 @@ export function userFacingMessage(message: string | null | undefined, status: nu
   const text = String(message ?? '').trim();
   if (!text) return messageForStatus(status);
   if (ROMANIAN_HINT.test(text)) return text;
+  // A 5xx's own text is a status line or a stack („Service Unavailable”,
+  // „Bad Gateway”) that no word list catches whole: only a Romanian one shows.
+  if (status >= 500) return messageForStatus(status);
   if (ENGLISH_HINT.test(text)) return messageForStatus(status);
   return text;
 }

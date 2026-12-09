@@ -864,7 +864,7 @@ function PlayerHomeScreen() {
   const { active: activeChild, family } = useActiveChild(isParent);
   // A parent with no child linked has no schedule, attendance or form to show: the
   // „Adaugă copil” card (in the layout) is the whole page, without empty stats under it.
-  const childless = isParent && family != null && family.children.length === 0;
+  const childless = isParent && family != null && !family.failed && family.children.length === 0;
   const { isMobile } = useResponsive();
   // Search lives in the global app header (components/AppHeader.tsx, wired via
   // HeaderContext) — same as the schedule screen. Home used to render its own
@@ -925,7 +925,9 @@ function PlayerHomeScreen() {
       // Handled below (or dropped for a childless parent): never an unhandled
       // rejection while the family check is still on its way.
       base.catch(() => undefined);
-      if (session?.role === 'parent' && (await loadFamily()).children.length === 0) {
+      // A failed family check falls through: the base requests then say what failed.
+      const familyCheck = session?.role === 'parent' ? await loadFamily() : null;
+      if (familyCheck && !familyCheck.failed && familyCheck.children.length === 0) {
         setEvents([]);
         return;
       }
@@ -1118,7 +1120,7 @@ function PlayerHomeScreen() {
           // A parent is greeted by their own name, but everything below is the
           // selected child's — say whose.
           subtitle={isParent
-            ? (activeChild ? [tr('Pentru {0}', { '0': activeChild.firstName }), ...activeChild.teams].join(' · ') : tr('Adaugă copilul ca să-i vezi programul'))
+            ? (activeChild ? [tr('Pentru {0}', { '0': activeChild.firstName }), ...activeChild.teams].join(' · ') : childless ? tr('Adaugă copilul ca să-i vezi programul') : session?.clubName || '')
             : [session?.clubName, session?.teamName].filter(Boolean).join(' · ') || tr('Spațiul tău de jucător')}
           className="mb-4"
           actions={
