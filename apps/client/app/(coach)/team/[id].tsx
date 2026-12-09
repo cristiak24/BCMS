@@ -134,7 +134,7 @@ export default function CoachTeamDetailScreen() {
         <PageHero
           eyebrow={tr('Echipă')}
           title={team?.name || tr('Echipă')}
-          subtitle={team ? [team.leagueName, team.seasonName].filter(Boolean).join(' · ') : tr('Se încarcă...')}
+          subtitle={team ? [team.leagueName, team.seasonName].filter(Boolean).join(' · ') : error ? undefined : tr('Se încarcă...')}
           leading={
             <View
               className="w-12 h-12 rounded-[14px] border items-center justify-center shrink-0"

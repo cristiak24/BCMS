@@ -1594,6 +1594,8 @@ const en: Record<string, string> = {
   "În mașini": "In cars",
   "Înapoi la eveniment": "Back to the event",
   "Șterge sarcina: {0}": "Delete the task: {0}",
+  "Programul nu a putut fi încărcat.": "The schedule couldn't be loaded.",
+  "Nu am putut încărca sesiunile": "We couldn't load the sessions",
 };
 
 export default en;

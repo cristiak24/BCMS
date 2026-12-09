@@ -44,6 +44,7 @@ import {
   triggerFileDownload,
 } from '../../components/schedule/scheduleShared';
 import { plural } from '../../utils/plural';
+import { loadFailureMessage } from '../../utils/errorMessages';
 
 import { tr, appLocale } from '../../i18n';
 type EventFilter = 'all' | 'training' | 'match' | 'camp';
@@ -375,7 +376,8 @@ export default function ScheduleScreen() {
       // like "signal is aborted without reason", which rendered verbatim in the
       // error banner. Log the real error, show the user a stable one.
       console.error('[schedule] Failed to load events:', err);
-      setError(tr('Programul nu a putut fi încărcat. Verifică conexiunea și încearcă din nou.'));
+      // The cause, in plain words: a server answering 503 is not „your connection”.
+      setError(`${tr('Programul nu a putut fi încărcat.')} ${loadFailureMessage(err)}`);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -550,6 +552,13 @@ export default function ScheduleScreen() {
           <View className="mb-4 rounded-[12px] border border-[var(--c-danger-border)] bg-[var(--c-danger-bg)] px-4 py-3 flex-row items-center gap-2">
             <MaterialIcons name="error-outline" size={18} color="var(--c-danger)" />
             <Text className="flex-1 text-[12px] font-semibold" style={{ color: 'var(--c-danger-fg)' }}>{error}</Text>
+            <Pressable
+              onPress={() => loadData(true)}
+              accessibilityRole="button"
+              className="ui-press hit-44 shrink-0 h-8 px-3 rounded-[8px] items-center justify-center border border-[var(--c-danger-border)]"
+            >
+              <Text className="text-[12px] font-bold" style={{ color: 'var(--c-danger-fg)' }}>{tr('Reîncearcă')}</Text>
+            </Pressable>
           </View>
         ) : null}
 

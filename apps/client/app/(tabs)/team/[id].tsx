@@ -187,7 +187,7 @@ export default function PlayerTeamDetailScreen() {
         <PageHero
           eyebrow={tr('Echipa mea')}
           title={team?.name || tr('Echipă')}
-          subtitle={team ? team.leagueName || (isParent ? tr('Echipa copilului') : tr('Echipa ta')) : tr('Se încarcă...')}
+          subtitle={team ? team.leagueName || (isParent ? tr('Echipa copilului') : tr('Echipa ta')) : error ? undefined : tr('Se încarcă...')}
           actions={
             <Pressable
               onPress={() => loadData(true)}

@@ -189,3 +189,21 @@ test('server away: screens say so in Romanian, and a parent is not told to link 
   // The failed loads are the scenario itself.
   consoleErrors.splice(0, consoleErrors.length);
 });
+
+test('server away: coach attendance shows no „0/0” or „Nicio sesiune”, Program offers „Reîncearcă”', async ({ page, consoleErrors }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'coach');
+  await page.goto('/coach/dashboard');
+  await page.waitForLoadState('networkidle');
+  await page.route('**/api/**', (route) => (/\/api\/(auth|e2e|legal|consent)/.test(route.request().url())
+    ? route.continue()
+    : route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Service Unavailable"}' })));
+  await page.goto('/coach/attendance');
+  await expect(page.getByText('Nu am putut încărca sesiunile')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('0/0')).toHaveCount(0);
+  await expect(page.getByText('Nicio sesiune', { exact: true })).toHaveCount(0);
+  await page.goto('/schedule');
+  await expect(page.getByText(/Programul nu a putut fi încărcat\. A apărut o problemă pe server/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Reîncearcă' })).toBeVisible();
+  consoleErrors.splice(0, consoleErrors.length);
+});

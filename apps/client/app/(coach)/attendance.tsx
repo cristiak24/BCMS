@@ -214,11 +214,15 @@ export default function CoachAttendanceScreen() {
   const [bulkSaving, setBulkSaving] = useState(false);
   const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Which load failed: the session list (nothing to show at all) or one
+  // session's marks (the list still works). Either way no „0/0”, no „Nicio sesiune”.
+  const [eventsFailed, setEventsFailed] = useState(false);
   const saveStatus = useSaveStatus();
 
   const loadEvents = useCallback(async () => {
     setLoadingEvents(true);
     setError(null);
+    setEventsFailed(false);
 
     try {
       // The last month (sessions still being marked) plus everything ahead.
@@ -240,6 +244,7 @@ export default function CoachAttendanceScreen() {
         setSelectedEventId((current) => current ?? defaultSession(groups)?.id ?? null);
       }
     } catch (err) {
+      setEventsFailed(true);
       setError(err instanceof Error ? err.message : tr('Nu s-au putut încărca sesiunile.'));
     } finally {
       setLoadingEvents(false);
@@ -436,8 +441,8 @@ export default function CoachAttendanceScreen() {
           }
         >
           <StatStrip className="grid-cols-3">
-            <GlassStat dot="var(--c-brand-fg)" label={tr('Marcați')} value={`${markedCount}/${players.length}`} hint={tr('din lot')} />
-            <GlassStat dot="var(--c-success)" label={tr('Prezențe')} value={presentCount} hint={tr('din lot')} />
+            <GlassStat dot="var(--c-brand-fg)" label={tr('Marcați')} value={error ? '—' : `${markedCount}/${players.length}`} hint={tr('din lot')} />
+            <GlassStat dot="var(--c-success)" label={tr('Prezențe')} value={error ? '—' : presentCount} hint={tr('din lot')} />
             <GlassStat
               dot={presentRate == null ? 'var(--c-faint)' : attendanceRateColor(presentRate)}
               label={tr('Rată')}
@@ -451,14 +456,15 @@ export default function CoachAttendanceScreen() {
         {error ? (
           <View className="mb-4">
             <ErrorState
-              title={tr('Ceva nu a mers')}
+              title={eventsFailed ? tr('Nu am putut încărca sesiunile') : tr('Nu am putut încărca prezența')}
               message={error}
               actionLabel={tr('Reîncearcă')}
-              onAction={() => loadEvents()}
+              onAction={() => (eventsFailed ? loadEvents() : loadAttendance())}
             />
           </View>
         ) : null}
 
+        {eventsFailed ? null : (
         <View className="flex-col xl:flex-row gap-4">
           {/* Picker first on mobile — a coach chooses the session before they
               can mark anyone, so it must not sit below a full roster. */}
@@ -575,7 +581,7 @@ export default function CoachAttendanceScreen() {
                   ))}
                 </DenseList>
               </View>
-            ) : (
+            ) : error ? null : (
               <EmptyState
                 icon="groups"
                 title={selectedEvent ? tr('Niciun jucător în lot') : tr('Nicio sesiune selectată')}
@@ -586,6 +592,7 @@ export default function CoachAttendanceScreen() {
             )}
           </View>
         </View>
+        )}
       </PageContainer>
 
       <ConfirmDialog
