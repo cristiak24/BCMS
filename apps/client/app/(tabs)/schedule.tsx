@@ -162,7 +162,7 @@ function getCalendarDays(viewDate: Date, eventsByDay: Map<string, CalendarEvent[
 
 function getNextMatchLabel(match: CalendarEvent | null) {
   if (!match) {
-    return '--';
+    return '—';
   }
 
   const diffMs = getEventTimestamp(match) - Date.now();
@@ -520,8 +520,8 @@ export default function ScheduleScreen() {
           >
             {isMobile ? null : (
               <StatStrip className="grid-cols-3">
-                <GlassStat value={monthEventCount} label={tr('Evenimente în {0}', { '0': formatMonthName(viewDate) })} dot="var(--c-brand-surface)" />
-                <GlassStat value={upcomingEvents.length} label={tr('Evenimente viitoare')} dot="var(--c-success)" />
+                <GlassStat value={loading && !error ? '—' : monthEventCount} label={tr('Evenimente în {0}', { '0': formatMonthName(viewDate) })} dot="var(--c-brand-surface)" />
+                <GlassStat value={loading && !error ? '—' : upcomingEvents.length} label={tr('Evenimente viitoare')} dot="var(--c-success)" />
                 <GlassStat value={getNextMatchLabel(nextMatch)} label={tr('Următorul meci')} dot="var(--c-purple)" />
               </StatStrip>
             )}
@@ -531,7 +531,7 @@ export default function ScheduleScreen() {
           <PlayerScheduleToolbar
             monthLabel={formatMonthName(viewDate)}
             year={viewDate.getFullYear()}
-            eventCount={monthEventCount}
+            eventCount={loading && !error ? null : monthEventCount}
             onNavigateMonth={(delta) => setViewDate((current) => addMonths(current, delta))}
             onToday={() => setViewDate(startOfMonth(new Date()))}
             view={scheduleView}
@@ -590,7 +590,7 @@ export default function ScheduleScreen() {
                 <View>
                   <Text className="f-display text-[17px] font-bold" style={{ color: 'var(--c-ink-strong)', letterSpacing: '-0.02em' } as any}>{tr('Evenimentele lunii')}</Text>
                   <Text className="mt-0.5 text-[12px] font-medium" style={{ color: 'var(--c-faint)' }}>
-                    {tr('{0} în {1} {2}', { '0': plural(monthEventCount, tr('eveniment'), tr('evenimente')), '1': formatMonthName(viewDate), '2': viewDate.getFullYear() })}</Text>
+                    {loading && !error ? tr('Se încarcă…') : tr('{0} în {1} {2}', { '0': plural(monthEventCount, tr('eveniment'), tr('evenimente')), '1': formatMonthName(viewDate), '2': viewDate.getFullYear() })}</Text>
                 </View>
                 <Pressable onPress={() => setScheduleView('agenda')} accessibilityRole="button" className="h-10 lg:h-8 justify-center px-1">
                   <Text className="text-[12px] font-semibold" style={{ color: 'var(--c-brand-fg)' }}>{tr('Vezi toate lunile')}</Text>

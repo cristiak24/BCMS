@@ -366,9 +366,10 @@ export default function ProfileScreen({ showBackButton = true }: ProfileScreenPr
     : role === 'parent'
       ? (teamNames.length === 1 ? tr('Echipa copilului') : tr('Echipele copiilor'))
       : teamNames.length > 1 ? tr('Echipe') : tr('Echipă');
+  // Until /profile answers, the cached session has no teams: „—”, not „none”.
   const teamsValue = teamNames.length
     ? teamNames.join(', ')
-    : role === 'coach' ? tr('Nicio echipă alocată') : role === 'parent' ? tr('Niciun copil într-o echipă') : 'Neatribuit';
+    : loading ? '—' : role === 'coach' ? tr('Nicio echipă alocată') : role === 'parent' ? tr('Niciun copil într-o echipă') : 'Neatribuit';
   const statusMeta = STATUS_META[String(profile.status ?? '').toLowerCase()] ?? {
     label: profile.status ?? '—',
     fg: 'var(--c-muted)',

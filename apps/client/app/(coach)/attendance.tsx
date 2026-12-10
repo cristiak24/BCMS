@@ -441,8 +441,8 @@ export default function CoachAttendanceScreen() {
           }
         >
           <StatStrip className="grid-cols-3">
-            <GlassStat dot="var(--c-brand-fg)" label={tr('Marcați')} value={error ? '—' : `${markedCount}/${players.length}`} hint={tr('din lot')} />
-            <GlassStat dot="var(--c-success)" label={tr('Prezențe')} value={error ? '—' : presentCount} hint={tr('din lot')} />
+            <GlassStat dot="var(--c-brand-fg)" label={tr('Marcați')} value={error || loadingEvents || loadingAttendance ? '—' : `${markedCount}/${players.length}`} hint={tr('din lot')} />
+            <GlassStat dot="var(--c-success)" label={tr('Prezențe')} value={error || loadingEvents || loadingAttendance ? '—' : presentCount} hint={tr('din lot')} />
             <GlassStat
               dot={presentRate == null ? 'var(--c-faint)' : attendanceRateColor(presentRate)}
               label={tr('Rată')}
@@ -581,7 +581,7 @@ export default function CoachAttendanceScreen() {
                   ))}
                 </DenseList>
               </View>
-            ) : error ? null : (
+            ) : error || loadingEvents ? null : (
               <EmptyState
                 icon="groups"
                 title={selectedEvent ? tr('Niciun jucător în lot') : tr('Nicio sesiune selectată')}

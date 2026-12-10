@@ -207,3 +207,22 @@ test('server away: coach attendance shows no „0/0” or „Nicio sesiune”, P
   await expect(page.getByRole('button', { name: 'Reîncearcă' })).toBeVisible();
   consoleErrors.splice(0, consoleErrors.length);
 });
+
+test('slow server: no „0/0”, „0 evenimente” or „Nicio sesiune selectată” before the answer', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'coach');
+  await page.goto('/coach/dashboard');
+  await page.waitForLoadState('networkidle');
+  await page.route('**/api/**', async (route) => {
+    if (!/\/api\/(auth|e2e|legal|consent)/.test(route.request().url())) await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue().catch(() => undefined);
+  });
+  await page.goto('/coach/attendance');
+  await expect(page.getByRole('progressbar', { name: 'Se încarcă sesiunile' })).toBeVisible();
+  await expect(page.getByText('0/0')).toHaveCount(0);
+  await expect(page.getByText('Nicio sesiune selectată')).toHaveCount(0);
+  await page.goto('/schedule');
+  await expect(page.getByText('Se încarcă…').first()).toBeVisible();
+  await expect(page.getByText('0 evenimente')).toHaveCount(0);
+  await expect(page.getByText(/\d+ evenimente?$/).first()).toBeVisible({ timeout: 15_000 });
+});
