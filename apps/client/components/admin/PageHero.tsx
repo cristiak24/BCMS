@@ -67,10 +67,10 @@ export default function PageHero({
                 <View className="min-w-0 flex-1">
                     {/* Admin (plain) drops the eyebrow: the nav already names the section. */}
                     {plain ? null : <Text className="t-eyebrow" style={{ color: 'var(--c-muted)' }}>{eyebrow}</Text>}
-                    <Text accessibilityRole="header" aria-level={1} className={`f-display text-[22px] md:text-[26px] font-extrabold leading-tight ${plain ? '' : 'mt-1'}`} style={{ color: 'var(--c-ink-strong)', letterSpacing: '-0.035em' } as any}>
+                    <Text accessibilityRole="header" aria-level={1} className={`f-display text-[22px] md:text-[26px] font-extrabold leading-tight [overflow-wrap:anywhere] ${plain ? '' : 'mt-1'}`} style={{ color: 'var(--c-ink-strong)', letterSpacing: '-0.035em' } as any}>
                         {title}
                     </Text>
-                    {subtitle ? <Text className="text-[13px] mt-1" style={{ color: 'var(--c-muted)' }}>{subtitle}</Text> : null}
+                    {subtitle ? <Text className="text-[13px] mt-1 [overflow-wrap:anywhere]" style={{ color: 'var(--c-muted)' }}>{subtitle}</Text> : null}
                 </View>
             </View>
             {actions ? <View className="flex-row flex-wrap items-center gap-2">{actions}</View> : null}

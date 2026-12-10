@@ -226,3 +226,19 @@ test('slow server: no „0/0”, „0 evenimente” or „Nicio sesiune selectat
   await expect(page.getByText('0 evenimente')).toHaveCount(0);
   await expect(page.getByText(/\d+ evenimente?$/).first()).toBeVisible({ timeout: 15_000 });
 });
+
+test('a long email in the profile header wraps inside the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, 'player');
+  const email = 'maria.alexandra.constantinescu.hohenzollern@exemplu-foarte-lung.ro';
+  await page.route('**/api/profile/me', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: JSON.stringify({ ...(await res.json()), email }) });
+  });
+  await page.goto('/account');
+  const line = page.getByText(email, { exact: true }).first();
+  await expect(line).toBeVisible();
+  // A spilled line keeps its box narrow and overflows it: compare the text's width to the box.
+  expect(await line.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
