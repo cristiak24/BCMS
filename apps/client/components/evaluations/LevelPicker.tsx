@@ -42,7 +42,7 @@ export function LevelPicker({ label, value, previous, onChange }: {
       <View
         ref={groupRef}
         className="flex-row gap-1.5"
-        accessibilityRole={'radiogroup' as any}
+        accessibilityRole="radiogroup"
         accessibilityLabel={label}
         onKeyDown={onKeyDown}
       >
@@ -52,15 +52,15 @@ export function LevelPicker({ label, value, previous, onChange }: {
             <Pressable
               key={level}
               onPress={() => onChange(selected ? null : level)}
-              accessibilityRole={'radio' as any}
+              accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               accessibilityLabel={levelLabel(level)}
-              {...({ tabIndex: index === tabStop ? 0 : -1 } as any)}
+              tabIndex={index === tabStop ? 0 : -1}
               className="ui-press flex-1 min-w-0 h-11 rounded-[10px] items-center justify-center px-1"
               style={{
                 backgroundColor: selected ? 'var(--c-surface-tint)' : 'var(--c-surface)',
                 border: selected ? '1.5px solid var(--c-brand-fg)' : '1px solid var(--c-border)',
-              } as any}
+              }}
             >
               <Text
                 className="text-[13px] font-semibold text-center"

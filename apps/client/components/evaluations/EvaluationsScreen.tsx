@@ -160,7 +160,7 @@ function SheetEditor({ sheet, player, period, onSaved, onGoals, onNext, onBack, 
           maxLength={SUMMARY_MAX}
           multiline
           className="w-full min-h-[76px] max-h-[200px] rounded-[11px] border px-3 py-2.5 text-[14px] font-medium outline-none"
-          style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)', resize: 'none', fieldSizing: 'content', lineHeight: '20px' } as any}
+          style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)', resize: 'none', fieldSizing: 'content', lineHeight: '20px' }}
         />
         <Text className="t-meta" style={{ color: 'var(--c-faint)' }}>
           {tr('Fără date medicale. Familia nu vede media echipei.')}
@@ -326,7 +326,7 @@ export default function EvaluationsScreen() {
             placeholderTextColor="var(--c-faint)"
             autoFocus
             className="h-11 w-[180px] rounded-[10px] border px-3 text-[14px] outline-none"
-            style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface)', color: 'var(--c-ink)' } as any}
+            style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface)', color: 'var(--c-ink)' }}
           />
           <Button label={tr('Folosește')} disabled={newPeriod.trim().length < 2} onPress={() => { setPeriod(newPeriod.trim()); setNewPeriod(null); }} />
           <Button variant="ghost" label={tr('Renunță')} onPress={() => setNewPeriod(null)} />
@@ -415,7 +415,7 @@ export default function EvaluationsScreen() {
     );
   } else if (showEditorOnly) {
     body = (
-      <View className="rounded-[16px] border p-4" style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' } as any}>
+      <View className="rounded-[16px] border p-4" style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' }}>
         {editor}
       </View>
     );
@@ -429,7 +429,7 @@ export default function EvaluationsScreen() {
             <View className="w-[360px] shrink-0">{list}</View>
             <View
               className="flex-1 min-w-0 rounded-[16px] border p-6 sticky top-4"
-              style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' } as any}
+              style={{ backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' }}
             >
               {editor ?? <Text className="t-meta" style={{ color: 'var(--c-muted)' }}>{tr('Alege un jucător din listă.')}</Text>}
             </View>

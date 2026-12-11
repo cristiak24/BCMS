@@ -7,7 +7,7 @@ import { formatDate } from '../../utils/dates';
 import { MAX_OPEN_GOALS } from '../../utils/evaluations';
 import { tr } from '../../i18n';
 
-const inputStyle = { borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)' } as any;
+const inputStyle = { borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)' };
 
 /**
  * A player's goals for staff: at most three in progress; „Atins” marks one
@@ -62,13 +62,13 @@ export default function GoalsEditor({ playerId, goals, onChange, onError }: {
       </View>
 
       {open.length || achieved.length ? (
-        <View className="rounded-[12px] border [&>*+*]:border-t [&>*+*]:border-t-[color:var(--c-border)]" style={{ borderColor: 'var(--c-border)' } as any}>
+        <View className="rounded-[12px] border [&>*+*]:border-t [&>*+*]:border-t-[color:var(--c-border)]" style={{ borderColor: 'var(--c-border)' }}>
           {[...open, ...achieved].map((goal) => (
             <View key={goal.id} className="flex-row items-center gap-2 px-3 py-2 min-h-[48px]">
               <View className="flex-1 min-w-0">
                 <Text
                   className="text-[13.5px] font-semibold"
-                  style={{ color: goal.status === 'achieved' ? 'var(--c-muted)' : 'var(--c-ink)', textDecorationLine: goal.status === 'achieved' ? 'line-through' : 'none' } as any}
+                  style={{ color: goal.status === 'achieved' ? 'var(--c-muted)' : 'var(--c-ink)', textDecorationLine: goal.status === 'achieved' ? 'line-through' : 'none' }}
                 >
                   {goal.title}
                 </Text>

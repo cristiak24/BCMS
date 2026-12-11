@@ -76,7 +76,7 @@ export default function CriteriaDialog({ visible, onClose, onSaved }: { visible:
               onChangeText={(value: string) => setRows((current) => current?.map((item) => (item.key === row.key ? { ...item, label: value.slice(0, 60) } : item)) ?? current)}
               accessibilityLabel={`Criteriul ${index + 1}`}
               className="flex-1 min-w-0 h-11 rounded-[10px] border px-3 text-[14px] outline-none"
-              style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)' } as any}
+              style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)' }}
             />
             <Pressable onPress={() => move(index, -1)} disabled={index === 0} accessibilityRole="button" accessibilityLabel={`Mută mai sus: ${row.label}`} className="ui-press w-10 h-10 items-center justify-center rounded-[10px]" style={{ opacity: index === 0 ? 0.35 : 1 }}>
               <MaterialIcons name="arrow-upward" size={18} color="var(--c-ink-soft)" />

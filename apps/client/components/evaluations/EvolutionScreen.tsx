@@ -23,7 +23,7 @@ import { tr } from '../../i18n';
  * and the goals. Earlier periods from a picker. No team average, no ranking.
  */
 
-const card = { backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' } as any;
+const card = { backgroundColor: 'var(--c-surface)', borderColor: 'var(--c-border)', boxShadow: 'var(--e-sm)' };
 
 export default function EvolutionScreen() {
   const { session } = useSession();
@@ -120,11 +120,11 @@ export default function EvolutionScreen() {
               {previous ? ` · ${tr('↑ față de „{0}”', { '0': previous.period })}` : ''}
             </Text>
 
-            <View className="rounded-[12px] border [&>*+*]:border-t [&>*+*]:border-t-[color:var(--c-border)]" style={{ borderColor: 'var(--c-border)' } as any} accessibilityRole={'list' as any} accessibilityLabel={tr('Niveluri pe criterii')}>
+            <View className="rounded-[12px] border [&>*+*]:border-t [&>*+*]:border-t-[color:var(--c-border)]" style={{ borderColor: 'var(--c-border)' }} accessibilityRole="list" accessibilityLabel={tr('Niveluri pe criterii')}>
               {rows.map((row) => (
                 <View
                   key={row.id}
-                  accessibilityRole={'listitem' as any}
+                  accessibilityRole="listitem"
                   accessibilityLabel={`${row.label}: ${levelLabel(row.level)}${row.direction === 'up' ? `, ${tr('în creștere')}` : ''}`}
                   className="flex-row items-center gap-3 px-3 py-2.5 min-h-[48px]"
                 >
@@ -137,7 +137,7 @@ export default function EvolutionScreen() {
 
             {current.summary ? (
               <View className="rounded-[12px] px-4 py-3 gap-1" style={{ backgroundColor: 'var(--c-surface-2)' }}>
-                <Text className="text-[14.5px] leading-6" style={{ color: 'var(--c-ink)', whiteSpace: 'pre-wrap' } as any}>{`„${current.summary}”`}</Text>
+                <Text className="text-[14.5px] leading-6" style={{ color: 'var(--c-ink)', whiteSpace: 'pre-wrap' }}>{`„${current.summary}”`}</Text>
                 <Text className="t-meta" style={{ color: 'var(--c-muted)' }}>{current.coachName ? `— ${current.coachName}` : tr('— antrenorul')}</Text>
               </View>
             ) : null}
