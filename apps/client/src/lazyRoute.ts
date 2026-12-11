@@ -44,6 +44,16 @@ function track<T>(promise: Promise<T>) {
   });
 }
 
+/** The device has no connection: a missing chunk is not a new deploy. */
+function deviceOffline() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+/** Resolves on the next `online` event. */
+function whenOnline() {
+  return new Promise<void>((resolve) => window.addEventListener('online', () => resolve(), { once: true }));
+}
+
 export function isChunkLoadError(error: unknown) {
   const message = error instanceof Error ? error.message : String(error ?? '');
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported|Failed to fetch|MIME type|ChunkLoadError|Unable to preload CSS/i.test(message);
@@ -100,6 +110,12 @@ export function preloadRoutes(factories: Factory<unknown>[]) {
 export function lazyRoute<T extends ComponentType<any>>(factory: Factory<T>) {
   const Lazy = lazy(() => track(
     load(factory).catch((error) => {
+      // No signal: reloading would land on the browser's own offline page
+      // (a blank screen). Keep the loading state — the layout already shows
+      // „Fără conexiune” — and fetch the page once the connection is back.
+      if (deviceOffline()) {
+        return whenOnline().then(() => load(factory));
+      }
       if (isChunkLoadError(error) && reloadForStaleChunk()) {
         // Keep the Suspense fallback up while the page reloads.
         return new Promise<{ default: T }>(() => {});
@@ -150,6 +166,8 @@ if (typeof window !== 'undefined') {
   // Cancelling the event makes the failed import resolve with undefined,
   // which load() above holds pending until the reload replaces the page.
   window.addEventListener('vite:preloadError', (event) => {
+    // Offline, the import itself fails and lazyRoute waits for the connection.
+    if (deviceOffline()) return;
     if (reloadForStaleChunk()) event.preventDefault();
   });
 }

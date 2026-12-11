@@ -242,3 +242,52 @@ test('a long email in the profile header wraps inside the screen', async ({ page
   // A spilled line keeps its box narrow and overflows it: compare the text's width to the box.
   expect(await line.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test('no signal: a notice at the top, the page waits instead of a blank reload, errors say so at once', async ({ page, consoleErrors }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, 'coach', { theme: 'light' });
+  await page.goto('/coach/dashboard');
+  await page.waitForLoadState('networkidle');
+  // Offline before the other pages' code is warmed: no reload to the browser's offline page.
+  await page.context().setOffline(true);
+  await expect(page.getByRole('status').filter({ hasText: 'Fără conexiune la internet.' })).toBeVisible();
+  await page.getByRole('navigation').first().getByRole('link', { name: 'Program', exact: true }).click();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#continut')).toBeVisible();
+  await expect(page.getByText('Fără conexiune la internet.')).toBeVisible();
+  await page.context().setOffline(false);
+  await expect(page.getByRole('heading', { name: 'Programul echipelor' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Fără conexiune la internet.')).toHaveCount(0);
+
+  // Program keeps what it already had (the notice says it may be out of date).
+  // A page with nothing loaded yet fails at once with the reason (no 14 s of retries).
+  const nav = page.getByRole('navigation').first();
+  await nav.getByRole('link', { name: 'Cereri', exact: true }).click(); // its code, loaded while online
+  await expect(page.getByRole('heading', { name: 'Cereri' })).toBeVisible();
+  await nav.getByRole('link', { name: 'Program', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Programul echipelor' })).toBeVisible();
+  await page.context().setOffline(true);
+  await nav.getByRole('link', { name: 'Cereri', exact: true }).click();
+  await expect(page.getByText(/Nu ești conectat la internet\. Verifică conexiunea/)).toBeVisible({ timeout: 5_000 });
+  await page.context().setOffline(false);
+  consoleErrors.splice(0, consoleErrors.length);
+});
+
+test('keyboard: a new period and „Publică” keep focus on the controls; Escape closes the period field', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await signIn(page, 'coach');
+  await page.goto('/coach/evaluations');
+  await page.getByRole('combobox', { name: 'Perioada' }).selectOption({ label: 'Altă perioadă…' });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('combobox', { name: 'Perioada' })).toBeFocused();
+  await page.getByRole('combobox', { name: 'Perioada' }).selectOption({ label: 'Altă perioadă…' });
+  await page.getByRole('textbox', { name: 'Perioada nouă' }).fill(`Tastatură ${Math.random().toString(36).slice(2, 6)}`);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('combobox', { name: 'Perioada' })).toBeFocused();
+  await page.getByRole('button', { name: /^Matei Popescu, / }).click();
+  await page.getByRole('radiogroup', { name: 'Dribling' }).getByRole('radio', { name: 'Sigur' }).click();
+  await expect(page.getByText('Salvat', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^Publică \d/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Publică' }).click();
+  await expect(page.getByText(/^Publicate: 1 · Ciorne: 0/)).toBeFocused();
+});

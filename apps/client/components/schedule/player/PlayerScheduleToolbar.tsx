@@ -86,8 +86,8 @@ export function PlayerScheduleToolbar({
 }: {
   monthLabel: string;
   year: number;
-  /** null while the month is still loading: no „0 evenimente” before the answer. */
-  eventCount: number | null;
+  /** null while the month is still loading, undefined when it failed: never „0 evenimente” without an answer. */
+  eventCount: number | null | undefined;
   onNavigateMonth: (delta: number) => void;
   onToday: () => void;
   view: PlayerScheduleView;
@@ -278,7 +278,7 @@ export function PlayerScheduleToolbar({
           <TouchableOpacity onPress={onToday} accessibilityLabel={tr('Mergi la luna curentă')} className="flex-1 items-center justify-center h-10">
             <Text className="text-[17px] font-bold" style={{ color: 'var(--c-ink)' }} numberOfLines={1}>{monthTitle}</Text>
             <Text className="text-[11.5px] font-medium" style={{ color: 'var(--c-faint)' }}>
-              {eventCount == null ? tr('Se încarcă…') : plural(eventCount, tr('eveniment'), tr('evenimente'))}
+              {eventCount === undefined ? '' : eventCount === null ? tr('Se încarcă…') : plural(eventCount, tr('eveniment'), tr('evenimente'))}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -317,7 +317,7 @@ export function PlayerScheduleToolbar({
         {monthNav}
 
         <Text className="text-[12px] font-medium" style={{ color: 'var(--c-faint)' }}>
-          {eventCount == null ? tr('Se încarcă…') : plural(eventCount, tr('eveniment'), tr('evenimente'))}
+          {eventCount === undefined ? '' : eventCount === null ? tr('Se încarcă…') : plural(eventCount, tr('eveniment'), tr('evenimente'))}
         </Text>
 
         <View className="w-px h-6" style={{ backgroundColor: 'var(--c-border)' }} />

@@ -10,6 +10,13 @@ import { tr } from '../i18n';
 export const NETWORK_ERROR_MESSAGE =
   tr('Nu ne-am putut conecta la server. Dacă aplicația n-a fost folosită de ceva vreme, serverul pornește în până la un minut — încearcă din nou.');
 
+/** The device itself has no connection: retrying (or waking the server) can't help. */
+export const OFFLINE_MESSAGE = tr('Nu ești conectat la internet. Verifică conexiunea și încearcă din nou.');
+
+export function deviceOffline() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 const NETWORK_TEXT = /failed to fetch|load failed|networkerror|network request failed|network connection was lost|the internet connection appears to be offline|signal is aborted|aborted/i;
 
 export function isNetworkError(error: unknown) {
@@ -36,7 +43,8 @@ export async function retryOnNetworkError<T>(
     try {
       return await fn();
     } catch (error) {
-      if (!isNetworkError(error) || attempt >= delaysMs.length) throw error;
+      // No signal on the device: stop at once instead of ~14 s of retries.
+      if (!isNetworkError(error) || attempt >= delaysMs.length || deviceOffline()) throw error;
       await sleep(delaysMs[attempt]);
       if (beforeRetry) await beforeRetry();
     }

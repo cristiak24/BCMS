@@ -472,6 +472,8 @@ export default function ScheduleScreen() {
   }, [events, searchValue, viewDate]);
 
   const monthEventCount = calendarDays.reduce((total, day) => total + day.events.length, 0);
+  // While loading, or after a failed first load, the count isn't known: „—”, never „0”.
+  const countUnknown = (loading && !error) || (Boolean(error) && !events.length);
 
   const handleSelectDay = (dateKey: string) => {
     setSelectedDayKey(dateKey);
@@ -520,8 +522,8 @@ export default function ScheduleScreen() {
           >
             {isMobile ? null : (
               <StatStrip className="grid-cols-3">
-                <GlassStat value={loading && !error ? '—' : monthEventCount} label={tr('Evenimente în {0}', { '0': formatMonthName(viewDate) })} dot="var(--c-brand-surface)" />
-                <GlassStat value={loading && !error ? '—' : upcomingEvents.length} label={tr('Evenimente viitoare')} dot="var(--c-success)" />
+                <GlassStat value={countUnknown ? '—' : monthEventCount} label={tr('Evenimente în {0}', { '0': formatMonthName(viewDate) })} dot="var(--c-brand-surface)" />
+                <GlassStat value={countUnknown ? '—' : upcomingEvents.length} label={tr('Evenimente viitoare')} dot="var(--c-success)" />
                 <GlassStat value={getNextMatchLabel(nextMatch)} label={tr('Următorul meci')} dot="var(--c-purple)" />
               </StatStrip>
             )}
@@ -531,7 +533,7 @@ export default function ScheduleScreen() {
           <PlayerScheduleToolbar
             monthLabel={formatMonthName(viewDate)}
             year={viewDate.getFullYear()}
-            eventCount={loading && !error ? null : monthEventCount}
+            eventCount={loading && !error ? null : error && !events.length ? undefined : monthEventCount}
             onNavigateMonth={(delta) => setViewDate((current) => addMonths(current, delta))}
             onToday={() => setViewDate(startOfMonth(new Date()))}
             view={scheduleView}
@@ -590,7 +592,7 @@ export default function ScheduleScreen() {
                 <View>
                   <Text className="f-display text-[17px] font-bold" style={{ color: 'var(--c-ink-strong)', letterSpacing: '-0.02em' } as any}>{tr('Evenimentele lunii')}</Text>
                   <Text className="mt-0.5 text-[12px] font-medium" style={{ color: 'var(--c-faint)' }}>
-                    {loading && !error ? tr('Se încarcă…') : tr('{0} în {1} {2}', { '0': plural(monthEventCount, tr('eveniment'), tr('evenimente')), '1': formatMonthName(viewDate), '2': viewDate.getFullYear() })}</Text>
+                    {loading && !error ? tr('Se încarcă…') : error && !events.length ? tr('{0} {1}', { '0': formatMonthName(viewDate), '1': viewDate.getFullYear() }) : tr('{0} în {1} {2}', { '0': plural(monthEventCount, tr('eveniment'), tr('evenimente')), '1': formatMonthName(viewDate), '2': viewDate.getFullYear() })}</Text>
                 </View>
                 <Pressable onPress={() => setScheduleView('agenda')} accessibilityRole="button" className="h-10 lg:h-8 justify-center px-1">
                   <Text className="text-[12px] font-semibold" style={{ color: 'var(--c-brand-fg)' }}>{tr('Vezi toate lunile')}</Text>

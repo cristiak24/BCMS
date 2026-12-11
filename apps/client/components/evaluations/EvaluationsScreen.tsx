@@ -204,6 +204,19 @@ export default function EvaluationsScreen() {
   const [teamId, setTeamId] = useState<number | null>(null);
   const [period, setPeriod] = useState(() => periodFor(new Date()));
   const [newPeriod, setNewPeriod] = useState<string | null>(null);
+  // Keyboard: closing the new-period field or publishing puts focus back on
+  // the control it came from, not on the page (whose next Tab restarted at
+  // „Sari la conținut” and the whole menu).
+  const controlsRef = useRef<HTMLElement | null>(null);
+  const summaryRef = useRef<HTMLElement | null>(null);
+  const refocus = (box: { current: HTMLElement | null }, selector: string) => {
+    setTimeout(() => (box.current?.querySelector(selector) as HTMLElement | null)?.focus(), 0);
+  };
+  const closeNewPeriod = (value?: string) => {
+    if (value) setPeriod(value);
+    setNewPeriod(null);
+    refocus(controlsRef, 'select');
+  };
   const [sheet, setSheet] = useState<TeamSheet | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -271,6 +284,8 @@ export default function EvaluationsScreen() {
       const result = await evaluationsApi.publish(teamId, period);
       toast(tr('Am publicat {0}. Familiile au primit o notificare.', { '0': plural(result.published, tr('fișă'), tr('fișe')) }), true);
       await loadSheet();
+      // The button turns into „Nimic de publicat” (disabled): the count says what changed.
+      refocus(summaryRef, '[data-publish-count]');
     } catch (err) {
       toast(err instanceof Error ? err.message : tr('Nu am putut publica fișele.'), false);
     } finally {
@@ -304,7 +319,7 @@ export default function EvaluationsScreen() {
   ) : null;
 
   const controls = teams && teams.length ? (
-    <View className="flex-row flex-wrap items-center gap-2 mb-3">
+    <View ref={controlsRef} className="flex-row flex-wrap items-center gap-2 mb-3">
       {teams.length > 1 ? (
         <SelectField
           label={tr('Echipa')}
@@ -320,7 +335,8 @@ export default function EvaluationsScreen() {
           <TextInput
             value={newPeriod}
             onChangeText={(value: string) => setNewPeriod(value.slice(0, 40))}
-            onSubmitEditing={() => { if (newPeriod.trim().length >= 2) { setPeriod(newPeriod.trim()); setNewPeriod(null); } }}
+            onSubmitEditing={() => { if (newPeriod.trim().length >= 2) closeNewPeriod(newPeriod.trim()); }}
+            onKeyDown={(event: { key: string }) => { if (event.key === 'Escape') closeNewPeriod(); }}
             accessibilityLabel={tr('Perioada nouă')}
             placeholder={tr('ex. Primăvară 2027')}
             placeholderTextColor="var(--c-faint)"
@@ -328,8 +344,8 @@ export default function EvaluationsScreen() {
             className="h-11 w-[180px] rounded-[10px] border px-3 text-[14px] outline-none"
             style={{ borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface)', color: 'var(--c-ink)' }}
           />
-          <Button label={tr('Folosește')} disabled={newPeriod.trim().length < 2} onPress={() => { setPeriod(newPeriod.trim()); setNewPeriod(null); }} />
-          <Button variant="ghost" label={tr('Renunță')} onPress={() => setNewPeriod(null)} />
+          <Button label={tr('Folosește')} disabled={newPeriod.trim().length < 2} onPress={() => closeNewPeriod(newPeriod.trim())} />
+          <Button variant="ghost" label={tr('Renunță')} onPress={() => closeNewPeriod()} />
         </View>
       ) : (
         <SelectField
@@ -386,8 +402,8 @@ export default function EvaluationsScreen() {
   );
 
   const summary = sheet && sheet.players.length ? (
-    <View className="flex-row flex-wrap items-center justify-between gap-3 mb-3">
-      <Text className="text-[13.5px] font-medium" style={{ color: 'var(--c-ink-soft)' }}>
+    <View ref={summaryRef} className="flex-row flex-wrap items-center justify-between gap-3 mb-3">
+      <Text className="text-[13.5px] font-medium outline-none" style={{ color: 'var(--c-ink-soft)' }} tabIndex={-1} data-publish-count>
         {tr('Publicate: {0} · Ciorne: {1} · {2}', { '0': counts.published, '1': counts.draft, '2': plural(sheet.players.length, tr('jucător'), tr('jucători')) })}
       </Text>
       <Button

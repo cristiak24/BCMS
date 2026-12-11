@@ -14,6 +14,7 @@ import AssignedGamesBanner from '../../components/stats/AssignedGamesBanner';
 import { useUnreadAnnouncements } from '../../hooks/useUnreadAnnouncements';
 
 import { tr } from '../../i18n';
+import OfflineBanner from '../../components/ui/OfflineBanner';
 const PLAYER_MENU_ITEMS = [
     { href: '/myclub' as const, label: tr('Acasă'), icon: 'grid-view' as const, match: 'myclub' },
     { href: '/schedule' as const, label: tr('Program'), icon: 'calendar-today' as const, match: 'schedule' },
@@ -184,6 +185,7 @@ function PlayerTabsLayoutContent() {
                 {/* ── Main Content ────────────────────────────────── */}
                 <main id="continut" tabIndex={-1} className="outline-none flex-1 min-w-0 overflow-auto overflow-x-hidden flex flex-col relative h-full">
                     <div className="flex-1 min-w-0 pb-24 lg:pb-0 relative w-full flex flex-col">
+                        <OfflineBanner />
                         {isParent ? <ChildSwitcher /> : null}
                         {!isCoach ? <AssignedGamesBanner /> : null}
                         <InstallBanner placement="inline" />

@@ -13,6 +13,7 @@ import { MobileBottomNavigation, MobileNavigationSheet } from '../../components/
 import { privacyRequestsApi } from '../../services/privacyApi';
 import { useUnreadAnnouncements } from '../../hooks/useUnreadAnnouncements';
 import { navSectionPath } from '../../utils/navSection';
+import OfflineBanner from '../../components/ui/OfflineBanner';
 
 // Pages that read the header search (useHeader().searchValue). Everywhere else
 // the field is hidden: on Acasă, Echipă, Jucător, Cont nou, Jurnal… typing in it
@@ -233,6 +234,7 @@ function AdminLayoutContent() {
                     {/* With a floating "+" button the last row needs to clear it too,
                         not only the bottom bar (it sat under "+ Eveniment"). */}
                     <div className={`flex-1 min-w-0 ${mobileFab ? 'pb-40' : 'pb-24'} lg:pb-0 relative w-full flex flex-col`}>
+                        <OfflineBanner />
                         <InstallBanner placement="inline" />
                         <Suspense fallback={<ContentLoading />}>
                             <Outlet />

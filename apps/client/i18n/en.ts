@@ -1596,6 +1596,10 @@ const en: Record<string, string> = {
   "Șterge sarcina: {0}": "Delete the task: {0}",
   "Programul nu a putut fi încărcat.": "The schedule couldn't be loaded.",
   "Nu am putut încărca sesiunile": "We couldn't load the sessions",
+  "Fără conexiune la internet.": "No internet connection.",
+  "Plățile nu au putut fi încărcate.": "Payments couldn't be loaded.",
+  "Ce vezi poate să nu fie la zi.": "What you see may be out of date.",
+  "Nu ești conectat la internet. Verifică conexiunea și încearcă din nou.": "You're not connected to the internet. Check your connection and try again.",
   // Fișa de evoluție
   "Adaugă jucători în lot, apoi completează fișele aici.": "Add players to the squad, then fill in the sheets here.",
   "Alege un jucător din listă.": "Pick a player from the list.",

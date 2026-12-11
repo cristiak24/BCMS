@@ -1,6 +1,6 @@
 import { buildApiUrl, buildServerUrl } from '../config/serverUrl';
 import { messageForStatus, userFacingMessage } from '../utils/errorMessages';
-import { isNetworkError, NETWORK_ERROR_MESSAGE, retryOnNetworkError } from '../utils/networkRetry';
+import { deviceOffline, isNetworkError, NETWORK_ERROR_MESSAGE, OFFLINE_MESSAGE, retryOnNetworkError } from '../utils/networkRetry';
 
 type ApiResponseType = 'json' | 'text' | 'blob' | 'void';
 type QueryParamValue = string | number | boolean | null | undefined;
@@ -305,7 +305,7 @@ export async function apiFetch<T>(
       : await send();
   } catch (error) {
     if (isNetworkError(error) && !(init?.signal?.aborted)) {
-      throw new ApiError(NETWORK_ERROR_MESSAGE, 0);
+      throw new ApiError(deviceOffline() ? OFFLINE_MESSAGE : NETWORK_ERROR_MESSAGE, 0);
     }
     throw error;
   }

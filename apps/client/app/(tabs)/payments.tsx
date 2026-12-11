@@ -27,6 +27,7 @@ import {
 } from '../../services/financeApi';
 
 import { tr, appLocale, trServer } from '../../i18n';
+import { loadFailureMessage } from '../../utils/errorMessages';
 type ActionTarget = 'all' | 'setup' | string | null;
 
 const TRANSACTIONS_PAGE_SIZE = 10;
@@ -315,7 +316,9 @@ function PlayerPaymentsScreen() {
       // load the default credentials..." straight into the UI. Log the real
       // error, show the player something actionable.
       console.error('[payments] Failed to load player payment summary:', err);
-      setError(tr('Plățile nu au putut fi încărcate. Încearcă din nou în câteva momente.'));
+      // loadFailureMessage keeps our own sentences (no signal, a 4xx) and
+      // turns anything else into the plain server one.
+      setError(`${tr('Plățile nu au putut fi încărcate.')} ${loadFailureMessage(err)}`);
     } finally {
       setLoading(false);
       setRefreshing(false);
