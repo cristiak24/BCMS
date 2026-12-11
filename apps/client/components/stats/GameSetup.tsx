@@ -215,15 +215,18 @@ export default function GameSetup({
       </Card>
 
       <Card title={tr('Adversarul')} hint={tr('Implicit ții doar scorul și faulturile lor pe echipă.')}>
-        <TextInput
-          value={opponentName}
-          onChangeText={setOpponentName}
-          placeholder={tr('Numele echipei adverse')}
-          placeholderTextColor="var(--c-faint)"
-          accessibilityLabel={tr('Numele echipei adverse')}
-          className="h-11 rounded-[10px] border px-3 text-[14px] font-medium outline-none"
-          style={{ backgroundColor: 'var(--c-surface-2)', borderColor: 'var(--c-border)', color: 'var(--c-ink)' } as any}
-        />
+        {/* Own box: a field's parent takes the field edge colour (global.css), and that must not be the card. */}
+        <View>
+          <TextInput
+            value={opponentName}
+            onChangeText={setOpponentName}
+            placeholder={tr('Numele echipei adverse')}
+            placeholderTextColor="var(--c-faint)"
+            accessibilityLabel={tr('Numele echipei adverse')}
+            className="h-11 rounded-[10px] border px-3 text-[14px] font-medium outline-none"
+            style={{ backgroundColor: 'var(--c-surface-2)', borderColor: 'var(--c-border)', color: 'var(--c-ink)' } as any}
+          />
+        </View>
         <Pressable onPress={() => setTrackOpponents((v) => !v)} accessibilityRole={'checkbox' as any} accessibilityState={{ checked: trackOpponents } as any} className="min-h-11 flex-row items-center gap-2 text-left">
           <MaterialIcons name={trackOpponents ? 'check-box' : 'check-box-outline-blank'} size={18} color={trackOpponents ? 'var(--c-brand-fg)' : 'var(--c-faint)'} />
           <Text className="text-[13.5px] font-semibold" style={{ color: 'var(--c-ink)' }}>{tr('Țin punctele și faulturile pe jucătorii lor')}</Text>

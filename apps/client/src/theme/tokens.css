@@ -52,6 +52,10 @@
   --c-border: #E2E4EC;
   --c-border-soft: #EDEEF4;
   --c-border-strong: #CDD1DD;
+  /* Edge of a text field, search or select (WCAG 1.4.11): ≥3:1 on --c-bg,
+     --c-surface, -2 and -3 (3.43 on white, 3.07 on surface-3). Hairlines stay
+     on --c-border; only controls you type into or pick from use this. */
+  --c-field-border: #848AA0;
 
   /* ── Brand (indigo) ───────────────────────────
      -surface = filled brand backgrounds (primary button, active chip)
@@ -187,6 +191,7 @@ html[data-theme="dark"] {
   --c-border: #2A2E3E;
   --c-border-soft: #202332;
   --c-border-strong: #3B4055;
+  --c-field-border: #6A7189;  /* 3.68:1 on surface, 4.06 on bg, 3.23 on surface-3 */
 
   /* ── Brand (indigo) ───────────────────────────
      Lifted toward the light end: #4F46E5 on a near-black surface fails

@@ -27,6 +27,18 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-blue) 28%, transparent);
   }
 
+  /*
+   * Field edges (WCAG 1.4.11). The hairline --c-border is ~1.3:1, so a field
+   * vanished into its card on a phone in daylight. Inside a field — the native
+   * control itself or the box that wraps it (FormField, search bars, selects) —
+   * --c-border means the field edge. Focus and error colours use other tokens
+   * and still win.
+   */
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"]), select, textarea),
+  :where(:has(> input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"])), :has(> textarea)) {
+    --c-border: var(--c-field-border);
+  }
+
   /* Skip link: hidden until focused, then pinned to the top-left. */
   .skip-link {
     position: fixed;

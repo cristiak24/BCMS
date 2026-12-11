@@ -5,7 +5,7 @@
  * the payments table says „Stare”, not „Status”; an empty attendance note
  * is not „Salvat”.
  */
-import { test, expect, signIn, seedIds, expectNoHorizontalScroll } from '../support/fixtures';
+import { test, expect, signIn, seedIds, apiAs, expectNoHorizontalScroll } from '../support/fixtures';
 import type { Page } from '@playwright/test';
 
 /**
@@ -291,3 +291,66 @@ test('keyboard: a new period and „Publică” keep focus on the controls; Esca
   await page.getByRole('alertdialog').getByRole('button', { name: 'Publică' }).click();
   await expect(page.getByText(/^Publicate: 1 · Ciorne: 0/)).toBeFocused();
 });
+
+/**
+ * Field edges (WCAG 1.4.11): a text field or select stands out ≥3:1 from what
+ * is around it, in both themes; the card that holds one keeps its hairline.
+ */
+async function fieldEdges(page: Page) {
+  return page.evaluate(() => {
+    const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = (c: number[]) => {
+      const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+    };
+    const bgOf = (el: Element | null): number[] => {
+      for (let n = el; n; n = n.parentElement) {
+        const c = rgb(getComputedStyle(n).backgroundColor);
+        if (c.length >= 3 && (c[3] ?? 1) === 1) return c;
+      }
+      return rgb(getComputedStyle(document.documentElement).backgroundColor);
+    };
+    const ratio = (a: number[], b: number[]) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const out: { name: string; ratio: number }[] = [];
+    document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), select, textarea').forEach((node) => {
+      const el = node as HTMLElement;
+      if (!el.getBoundingClientRect().width) return;
+      let box: HTMLElement | null = el;
+      while (box && !parseFloat(getComputedStyle(box).borderTopWidth)) box = box.parentElement;
+      if (!box) return;
+      out.push({ name: el.getAttribute('aria-label') ?? '', ratio: Math.round(ratio(rgb(getComputedStyle(box).borderTopColor), bgOf(box.parentElement)) * 100) / 100 });
+    });
+    return out;
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`fields have a visible edge (${theme})`, async ({ page }) => {
+    // A match of its own: other specs set up (and finish) the seeded ones.
+    const start = new Date(Date.now() + 3_600_000).toISOString();
+    const created = await (await apiAs('admin')).post('events', { data: { title: `Margini ${theme}`, type: 'match', teamId: seedIds().teams.u12, startTime: start, endTime: start } });
+    expect(created.ok()).toBe(true);
+    const { id } = await created.json();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await signIn(page, 'coach', { theme });
+    for (const url of ['/account', '/coach/evaluations', `/coach/stats/${id}`]) {
+      await page.goto(url);
+      await expect(page.getByText(/Se încarcă/)).toHaveCount(0);
+      await expect(page.locator('input:visible, select:visible, textarea:visible').first()).toBeVisible();
+      const edges = await fieldEdges(page);
+      expect(edges.length, url).toBeGreaterThan(0);
+      for (const e of edges) expect(e.ratio, `${url} ${e.name}`).toBeGreaterThanOrEqual(3);
+    }
+    // The opponent card keeps its hairline: only the field inside takes the edge colour.
+    const card = page.getByText('Adversarul', { exact: true }).locator('xpath=ancestor::div[contains(@class,"border")][1]');
+    const [cardBorder, hairline] = await card.evaluate((el) => {
+      const probe = document.createElement('div');
+      probe.style.color = 'var(--c-border)';
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return [getComputedStyle(el).borderTopColor, c];
+    });
+    expect(cardBorder).toBe(hairline);
+  });
+}
